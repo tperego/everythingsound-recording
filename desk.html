@@ -349,9 +349,14 @@ svg text{font-family:var(--font);fill:var(--ink)}
 .zen{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);margin-bottom:12px}
 .zen[hidden]{display:none}
 .zen .zen-master{flex:0 0 auto;width:76px}
+.zen .zen-exr{display:none;flex:0 0 auto;width:76px}.zen .zen-exr svg{width:76px;height:76px;display:block}
+.zen[data-who="exam"] .zen-master{display:none}.zen[data-who="exam"] .zen-exr{display:block}
+.zen[data-who="exam"] .zt{font-family:var(--font);font-style:normal}
+.zx-bg{fill:var(--sig-soft)}.zx-head{fill:#e7c3a3}.zx-body{fill:var(--led-blue)}.zx-band{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}.zx-cup{fill:var(--ink)}
+.zen.speaking .zen-exr .zx-bg{animation:zen-breathe 2.4s ease-in-out infinite;transform-origin:80px 78px}
 .zen .zen-master svg{width:76px;height:76px;display:block}
 .zm-aura{fill:rgba(232,116,59,.12)}
-.zen-master.speaking .zm-aura{animation:zen-breathe 2.4s ease-in-out infinite}
+.zen.speaking .zm-aura{animation:zen-breathe 2.4s ease-in-out infinite}
 @keyframes zen-breathe{50%{fill:rgba(232,116,59,.28)}}
 .zm-robe{fill:#e8743b}
 .zm-robe-fold{stroke:rgba(0,0,0,.18);stroke-width:2;fill:none}
@@ -361,7 +366,7 @@ svg text{font-family:var(--font);fill:var(--ink)}
 .zm-eye{stroke:#3b2f25;stroke-width:2;fill:none;stroke-linecap:round}
 .zm-beard{fill:#f4f1ea;stroke:rgba(0,0,0,.12)}
 .zm-mouth{fill:#3b2f25;transform-origin:80px 76px}
-.zen-master.speaking .zm-mouth{animation:zen-talk .32s ease-in-out infinite alternate}
+.zen.speaking .zm-mouth{animation:zen-talk .32s ease-in-out infinite alternate}
 @keyframes zen-talk{to{transform:scaleY(3)}}
 .zen .zt.in{animation:zen-in .6s ease-out}
 @keyframes zen-in{from{opacity:0;transform:translateY(4px)}}
@@ -458,7 +463,7 @@ button.sc{cursor:pointer;width:100%}
 
   <div class="exambar" id="exambar" hidden></div>
 
-  <div class="zen" id="zen" hidden role="status" aria-live="polite"><div class="zen-master" id="zenMaster" aria-hidden="true"><svg viewBox="0 0 160 160"><circle class="zm-aura" cx="80" cy="78" r="70"/><path class="zm-robe" d="M20 150 C 24 104, 50 88, 80 88 C 110 88, 136 104, 140 150 Z"/><path class="zm-robe-fold" d="M80 92 L 66 150 M80 92 L 98 150"/><ellipse class="zm-hands" cx="80" cy="128" rx="20" ry="7"/><circle class="zm-head" cx="80" cy="58" r="26"/><ellipse class="zm-ear" cx="54" cy="60" rx="4" ry="7"/><ellipse class="zm-ear" cx="106" cy="60" rx="4" ry="7"/><path class="zm-brow" d="M62 50 q 8 -6 15 0 M83 50 q 7 -6 15 0"/><path class="zm-brow-long" d="M62 50 q -8 2 -12 12 M98 50 q 8 2 12 12"/><path class="zm-eye" d="M65 58 q 6 4 11 0 M84 58 q 6 4 11 0"/><path class="zm-beard" d="M62 70 C 64 96, 96 96, 98 70 C 92 80, 68 80, 62 70 Z"/><path class="zm-moustache" d="M68 70 q 12 -6 24 0"/><ellipse class="zm-mouth" cx="80" cy="76" rx="4" ry="1"/></svg></div><div class="zb"><div class="zn"><span>Maestro Zen</span><button class="b zv" id="zenVoice" type="button" aria-pressed="false">🔈 Voice off</button><button class="zx" id="zenX" type="button" aria-label="Hide Maestro Zen">×</button></div><div class="zt" id="zenTxt"></div><div class="zpen" id="zenPen" hidden></div></div></div>
+  <div class="zen" id="zen" hidden role="status" aria-live="polite"><div class="zen-master" id="zenMaster" aria-hidden="true"><svg viewBox="0 0 160 160"><circle class="zm-aura" cx="80" cy="78" r="70"/><path class="zm-robe" d="M20 150 C 24 104, 50 88, 80 88 C 110 88, 136 104, 140 150 Z"/><path class="zm-robe-fold" d="M80 92 L 66 150 M80 92 L 98 150"/><ellipse class="zm-hands" cx="80" cy="128" rx="20" ry="7"/><circle class="zm-head" cx="80" cy="58" r="26"/><ellipse class="zm-ear" cx="54" cy="60" rx="4" ry="7"/><ellipse class="zm-ear" cx="106" cy="60" rx="4" ry="7"/><path class="zm-brow" d="M62 50 q 8 -6 15 0 M83 50 q 7 -6 15 0"/><path class="zm-brow-long" d="M62 50 q -8 2 -12 12 M98 50 q 8 2 12 12"/><path class="zm-eye" d="M65 58 q 6 4 11 0 M84 58 q 6 4 11 0"/><path class="zm-beard" d="M62 70 C 64 96, 96 96, 98 70 C 92 80, 68 80, 62 70 Z"/><path class="zm-moustache" d="M68 70 q 12 -6 24 0"/><ellipse class="zm-mouth" cx="80" cy="76" rx="4" ry="1"/></svg></div><div class="zen-exr" aria-hidden="true"><svg viewBox="0 0 160 160"><circle cx="80" cy="78" r="70" class="zx-bg"/><circle cx="80" cy="62" r="24" class="zx-head"/><path d="M38 148 C 42 108, 60 96, 80 96 C 100 96, 118 108, 122 148 Z" class="zx-body"/><path d="M52 62 a28 28 0 0 1 56 0" class="zx-band"/><rect x="46" y="58" width="10" height="18" rx="4" class="zx-cup"/><rect x="104" y="58" width="10" height="18" rx="4" class="zx-cup"/><path d="M108 74 q 2 16 -16 18" class="zx-band"/><circle cx="90" cy="92" r="3" class="zx-cup"/></svg></div><div class="zb"><div class="zn"><span id="zenName">Maestro Zen</span><button class="b zv" id="zenVoice" type="button" aria-pressed="false">🔈 Voice off</button><button class="zx" id="zenX" type="button" aria-label="Hide Maestro Zen">×</button></div><div class="zt" id="zenTxt"></div><div class="zpen" id="zenPen" hidden></div></div></div>
 
   <div class="tip" id="tip" aria-live="polite"><b>TIP</b><span>Hover over or focus any control or jack to see what it does. Drag knobs up or down, or use the arrow keys.</span></div>
 
@@ -1419,15 +1424,25 @@ const QP={Q1:'Live room tab: choose a stand and set it up (undo each knob before
   Q7:'Record at least one pass, monitoring off-tape on the MIX bus while you record.',
   Q8:'DAW tab: Save, then Close session. Mute the speakers, switch phantom power off, put every console control back where it started, and switch the headphone amp off.',
   Q9:'Live room tab: mic off the stand and into its box first, then the shockmount, fold the stand, coil the cable (unplugged) and put the headphones away.'};
-const ZQ={Q1:'Before sound, the stand. Set it well. The microphone will trust you.',
-  Q2:'Power, then gain. Never the other way.',
-  Q3:'A track without a name is a thought you will lose. Name it.',
-  Q4:'Do not listen to what you send. Listen to what returns.',
-  Q5:'The singer hears only what you give. Check it with your own ears first.',
-  Q6:'The click lives in the cue. Only there.',
-  Q7:'One take. Listen as if it were the last.',
-  Q8:'Speakers down before the power leaves. Every control back where it slept.',
-  Q9:'Mic first. Stand after. The cable remembers how you coil it.'};
+// The examiner's words: keep them the same as js/exam-lines.js, which has their recordings.
+const ZQ={Q1:'Question one. Set up the boom stand and the mic, plug it in at Input X, and get the headphones to the musician.',
+  Q2:'Question two. Bring the mic into the console and on to the DAW. Phantom power first, then the gain.',
+  Q3:'Question three. A new session in the DAW, a mono track on input one, and give it a proper name.',
+  Q4:'Question four. Return the DAW on channel five, on the MIX bus. Listen to what comes back, not to what you send.',
+  Q5:'Question five. Build the singer\'s cue mix, and check it with AFL before it reaches their headphones.',
+  Q6:'Question six. A click from the DAW on a free channel. In the cue only, never on the MIX bus.',
+  Q7:'Question seven. Record at least one pass while you monitor off-tape.',
+  Q8:'Question eight. Save and close the session, speakers down, phantom power off, every control back to zero, headphone amp off.',
+  Q9:'Question nine. Mic back in its box first, then the shockmount. Fold the stand, coil the cable and put the headphones away.'};
+const XL={start:'Nine questions. Work from the source, one step at a time. Start with question one: the stand.',
+  plug48:'Careful: phantom power was on when you plugged in. Switch it off before you connect a mic.',
+  unplug48:'You unplugged with phantom power still on. Switch it off first, then disconnect.',
+  p48spk:'The speakers were up when the phantom power changed. Bring the speakers down first.',
+  loop:'That\'s a feedback loop. Take out the last cable you patched.',
+  p48late:'Phantom power went on after the gain. Power first, then gain.',
+  clip:'The preamp is clipping. Bring the gain down.',
+  unsaved:'You closed the session without saving. That take is lost.',
+  clean:'Every simulator block is right. Well done.', pass:'You passed. Your tutor will mark the rest.', fail:'Not this time. Look at the blocks you missed, then try again.'};
 EXAM.cur=0;
 function drawExamQ(tot,max){
   const bar=$('exambar'); if(!EXAM.on){ bar.innerHTML=''; return; }
@@ -1443,7 +1458,7 @@ function drawExamQ(tot,max){
 function examGo(k){ k=Math.max(0,Math.min(QORD.length-1,k)); if(k===EXAM.cur) return; EXAM.cur=k; zen(ZQ[QORD[k]],'calm'); drawExam(); }
 $('exambar').addEventListener('click',e=>{ const a=e.target.closest('[data-exq]'), b=e.target.closest('[data-exqi]');
   if(a) examGo(EXAM.cur+(+a.dataset.exq)); else if(b) examGo(+b.dataset.exqi); });
-$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; S=examState(); Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0}); FW.prev=null; zen('Nine questions. The desk is silent. So are you. '+ZQ.Q1,'calm'); render(); });
+$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; S=examState(); Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
 $('exStop').addEventListener('click',()=>{ EXAM.on=false; render(); });
 $('exTab').addEventListener('click',e=>{ const b=e.target.closest('[data-exk]'); if(!b||EMBED) return; const k=+b.dataset.exk, v=EXAM.tutor[k];
   EXAM.tutor[k]=v===undefined?1:v===1?0.5:v===0.5?0:undefined; drawExam(); });
@@ -1452,22 +1467,41 @@ $('exTab').addEventListener('click',e=>{ const b=e.target.closest('[data-exk]');
 // A calm, philosophical teacher who forgives nothing. He speaks the exam questions, the task results and every fault.
 const ZEN={voice:false,last:'',hideUntilNext:false};
 try{ const v=localStorage.getItem('es.zen.voice'); ZEN.voice=v==null?true:JSON.parse(v)!==false; }catch(e){ ZEN.voice=true; } // same setting as the course pages
-function zenSpeak(text){
-  const m=$('zenMaster'); m.classList.add('speaking'); const stop=()=>m.classList.remove('speaking');
-  if(!ZEN.voice||!('speechSynthesis' in window)){ setTimeout(stop,400+text.length*45); return; }
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=0.72; u.pitch=0.1;
-    const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)), v=vs.find(v=>/daniel|fred|alex|male|google uk english male|arthur|aaron|ralph/i.test(v.name))||vs[0]; if(v) u.voice=v;
+// Recorded voices (on the course site: js/voice.js, audio/zen and audio/exam, lines in js/zen-lines.js and js/exam-lines.js).
+// A line is found by its exact words; without a recording (or outside the site) the browser's own voice says it.
+const VSYN={zen:{pitch:0.1,rate:0.72,prefer:/daniel|fred|alex|male|google uk english male|arthur|aaron|ralph/i},
+  exam:{pitch:1.15,rate:1,prefer:/samantha|karen|serena|moira|tessa|victoria|female|google uk english female|zira|susan|kate/i}};
+const VOX={mod:null,zen:null,exam:null};
+let VOXdone; VOX.loaded=new Promise(r=>VOXdone=r);
+(async()=>{ try{ const b='?d='+Date.now(), [v,zl,xl]=await Promise.all([import('./js/voice.js'+b),import('./js/zen-lines.js'+b),import('./js/exam-lines.js'+b)]);
+  VOX.mod=v; VOX.zen=v.makeVoice({dir:'audio/zen',lines:zl.LINES,first:['zen-task','zen-gate-1','zen-gate-2','zen-gate-3','zen-task-done'],synth:VSYN.zen});
+  VOX.exam=v.makeVoice({dir:'audio/exam',lines:xl.LINES,first:['exam-start','exam-q1','exam-q2'],synth:VSYN.exam});
+  if(new URLSearchParams(location.search).get('exam')||EXAM.on) VOX.exam.load(); else VOX.zen.load(); }catch(e){ /* not on the course site: the browser's voice */ } VOXdone(); })();
+function zenHush(){ if(VOX.mod) VOX.mod.hush(); else try{ speechSynthesis.cancel(); }catch(e){} }
+function zenSpeak(text,who){
+  who=who||$('zen').dataset.who||'zen';
+  const m=$('zen'); m.classList.add('speaking'); const stop=()=>m.classList.remove('speaking');
+  if(!ZEN.voice){ setTimeout(stop,400+text.length*45); return; }
+  // the first words of a page: give the recording a moment (up to 1.5 s) to arrive
+  if(!VOX.mod&&!VOX.gaveUp){ let done=false; const go=()=>{ if(done) return; done=true; stop(); if($('zenTxt').textContent===text) zenSpeak(text,who); };
+    setTimeout(()=>{ VOX.gaveUp=true; go(); },1500); VOX.loaded.then(go); return; }
+  if(VOX[who]){ VOX[who].ready(text,1500).then(()=>{ if($('zenTxt').textContent===text) VOX[who].say(text,stop); else stop(); }); return; }
+  if(!('speechSynthesis' in window)){ setTimeout(stop,400+text.length*45); return; }
+  try{ speechSynthesis.cancel(); const o=VSYN[who], u=new SpeechSynthesisUtterance(text); u.rate=o.rate; u.pitch=o.pitch;
+    const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)), v=vs.find(v=>o.prefer.test(v.name))||vs[0]; if(v) u.voice=v;
     u.onend=stop; u.onerror=stop; speechSynthesis.speak(u); setTimeout(stop,600+text.length*90); }catch(e){ stop(); }
 }
-function zen(text,mood,pen){
+function zen(text,mood,pen,who){
   const el=$('zen'); if(!el||!text) return;
+  who=who||(EXAM.on?'exam':'zen');
+  if(el.dataset.who!==who){ el.dataset.who=who; $('zenName').textContent=who==='exam'?'Your examiner':'Maestro Zen'; $('zenX').setAttribute('aria-label',who==='exam'?'Hide the examiner':'Hide Maestro Zen'); ZEN.last=''; }
   el.hidden=false; el.dataset.mood=mood||'calm'; const z=$('zenTxt'); z.textContent=text; z.classList.remove('in'); void z.offsetWidth; z.classList.add('in');
   $('zenPen').hidden=!pen; $('zenPen').textContent=pen||'';
-  if(text!==ZEN.last) zenSpeak(text); ZEN.last=text;
+  if(text!==ZEN.last) zenSpeak(text,who); ZEN.last=text;
 }
 function zenVoiceBtn(){ const b=$('zenVoice'); b.textContent=ZEN.voice?'🔊 Voice on':'🔈 Voice off'; b.setAttribute('aria-pressed',ZEN.voice); }
-$('zenVoice').addEventListener('click',()=>{ ZEN.voice=!ZEN.voice; try{ localStorage.setItem('es.zen.voice',JSON.stringify(ZEN.voice)); }catch(e){} zenVoiceBtn(); if(ZEN.voice) zenSpeak($('zenTxt').textContent); else try{ speechSynthesis.cancel(); }catch(e){} });
-$('zenX').addEventListener('click',()=>{ $('zen').hidden=true; try{ speechSynthesis.cancel(); }catch(e){} });
+$('zenVoice').addEventListener('click',()=>{ ZEN.voice=!ZEN.voice; try{ localStorage.setItem('es.zen.voice',JSON.stringify(ZEN.voice)); }catch(e){} zenVoiceBtn(); if(ZEN.voice) zenSpeak($('zenTxt').textContent); else zenHush(); });
+$('zenX').addEventListener('click',()=>{ $('zen').hidden=true; zenHush(); });
 zenVoiceBtn();
 const ZL={
   plug48:'No. Forty-eight volts, then the cable? The capsule forgives nothing. Power off. Then connect.',
@@ -1483,7 +1517,7 @@ const FW={prev:null,S:null,cool:{}};
 function fault(kind,line){
   const now=Date.now(); if(FW.cool[line]&&now-FW.cool[line]<4000) return; FW.cool[line]=now;
   const pen=PEN[kind]&&EMBED?`−${PEN[kind]} XP`:PEN[kind]?`In the course this costs ${PEN[kind]} XP.`:'';
-  zen(ZL[line],'stern',pen);
+  zen(EXAM.on?XL[line]:ZL[line],'stern',pen);
   if(PEN[kind]) tell({type:'fault',kind,line});
   if(typeof TASKS!=='undefined'&&TASK&&TASKS[TASK]&&TASKS[TASK].strict&&!TK.done) TK.failed=TK.failed||ZL[line];
 }
@@ -1678,7 +1712,7 @@ function dawFile(x){
   if(x==='track') return dawDialog('track');
   if(x==='save'){ ses.saved=true; ses.dirty=false; dawMsg='Session saved.'; }
   if(x==='close'){ if(A.rec) A.rec=null; S.daw.play=false;
-    const lost=ses.dirty||!ses.saved; if(lost){ EXAM.ev.closedUnsaved=EXAM.ev.closedUnsaved||EXAM.on; zen('You closed it without saving. The take is gone. So is the singer\'s patience.','stern'); }
+    const lost=ses.dirty||!ses.saved; if(lost){ EXAM.ev.closedUnsaved=EXAM.ev.closedUnsaved||EXAM.on; zen(EXAM.on?XL.unsaved:'You closed it without saving. The take is gone. So is the singer\'s patience.','stern'); }
     Object.assign(ses,{open:false,closed:true}); dawMsg=lost?'Closed without saving: the changes are lost.':'Session saved and closed.'; }
   render();
 }
@@ -2321,7 +2355,7 @@ $('exStop').addEventListener('click',()=>{ let auto=0,autoMax=0,tot=0; EXB.forEa
     return {q,name:n,by:isT?'tutor':'sim',score:v===undefined||v===null?null:v,why:(WHY[n]?WHY[n]():'')||''}; });
   tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT});
   const r=autoMax?auto/autoMax:0;
-  zen(auto===autoMax?'Every block, clean. Do not smile yet.':r>=0.7?`${auto} of ${autoMax}. The door opens. It is not a home.`:`${auto} of ${autoMax}. Empty your cup. Then come back.`,auto===autoMax?'pleased':r>=0.7?'calm':'stern'); });
+  zen(auto===autoMax?XL.clean:r>=0.7?XL.pass:XL.fail,auto===autoMax?'pleased':r>=0.7?'calm':'stern',`Simulator blocks: ${auto} / ${autoMax}`,'exam'); });
 
 render();
 showView(location.hash.slice(1)||'console');

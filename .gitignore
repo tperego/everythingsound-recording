@@ -1,1 +1,4 @@
 .DS_Store
+
+# recorded voices: the trial file made by tools/voices.py --try
+audio/*/_try.mp3

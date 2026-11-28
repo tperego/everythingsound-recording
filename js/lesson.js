@@ -1,16 +1,18 @@
 // A Recording lesson: the video, then its exercises (questions, desk tasks or the exam).
 // Desk tasks and the exam run in desk.html inside the page; the desk tells us when they're done.
 
-import { COURSE, courseLessons, lessonNeighbours, lessonProgress } from './course.js?v=202611221044';
-import { findLesson } from './lessons.js?v=202611221044';
-import { h, store, toast } from './util.js?v=202611221044';
-import { MASTER_SVG, INTRO, LOCKED, PASSED, WON, WRONG, pick, say, setVoice, voiceOn } from './zen-master.js?v=202611221044';
-import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611221044';
-import { awardXp, awardZen, enrolled, mySubmissions, submitOnline, joinCourse, myProfile, renderAccountWidget, saveProgress } from './auth.js?v=202611221044';
+import { COURSE, courseLessons, lessonNeighbours, lessonProgress } from './course.js?v=202611282011';
+import { findLesson } from './lessons.js?v=202611282011';
+import { h, store, toast } from './util.js?v=202611282011';
+import { MASTER_SVG, INTRO, LOCKED, PASSED, WON, WRONG, ZEN_VOICE, pick, say, setVoice, voiceOn } from './zen-master.js?v=202611282011';
+import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282011';
+import { awardXp, awardZen, enrolled, mySubmissions, submitOnline, joinCourse, myProfile, renderAccountWidget, saveProgress } from './auth.js?v=202611282011';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const lesson = findLesson(params.get('lesson')) || courseLessons()[0];
+// Maestro Zen's pages (the final test and his challenge): download his recorded voice as soon as the page opens.
+if (lesson.zen || lesson.requires) ZEN_VOICE.load();
 const key = `es.status.${lesson.id}`;
 const status = () => store.get(key, {});
 const moduleIndex = COURSE.modules.findIndex((m) => m.lessons.includes(lesson.id));

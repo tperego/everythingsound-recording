@@ -1,6 +1,8 @@
 // Maestro Zen, the same Master as in Music Theory: the figure, his slow low voice and his few heavy words.
 
-import { store } from './util.js?v=202611221044';
+import { store } from './util.js?v=202611282011';
+import { LINES } from './zen-lines.js?v=202611282011';
+import { hush, makeVoice } from './voice.js?v=202611282011';
 
 export const MASTER_SVG = `<svg viewBox="0 0 160 160" role="img" aria-label="Maestro Zen">
   <circle class="zm-aura" cx="80" cy="78" r="70"/>
@@ -18,40 +20,28 @@ export const MASTER_SVG = `<svg viewBox="0 0 160 160" role="img" aria-label="Mae
 </svg>`;
 
 export const voiceOn = () => store.get('es.zen.voice', true);
-export const setVoice = (on) => { store.set('es.zen.voice', on); if (!on) window.speechSynthesis?.cancel(); };
+export const setVoice = (on) => { store.set('es.zen.voice', on); if (!on) hush(); };
 
-function lowVoice() {
-  const vs = (window.speechSynthesis?.getVoices() || []).filter((v) => /^en/i.test(v.lang));
-  return vs.find((v) => /daniel|fred|alex|male|google uk english male|arthur|aaron|ralph/i.test(v.name)) || vs[0] || null;
-}
+// His recorded voice (audio/zen, made by tools/voices.py from js/zen-lines.js), downloaded as soon as a Zen page opens.
+export const ZEN_VOICE = makeVoice({ dir: 'audio/zen', lines: LINES, first: ['zen-intro', 'zen-locked', 'zen-pass-1', 'zen-wrong-01'],
+  synth: { pitch: 0.1, rate: 0.72, prefer: /daniel|fred|alex|male|google uk english male|arthur|aaron|ralph/i } });
 
-/** The Master speaks: words in the bubble and, if allowed, a slow, low voice. */
+/** The Master speaks: words in the bubble and, if allowed, his voice. */
 export function say(master, words, text) {
+  ZEN_VOICE.load();
   words.textContent = text;
   words.classList.remove('in'); void words.offsetWidth; words.classList.add('in');
   master.classList.add('speaking');
   const stop = () => master.classList.remove('speaking');
-  if (voiceOn() && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.pitch = 0.1; u.rate = 0.72;
-    const v = lowVoice(); if (v) u.voice = v;
-    u.onend = stop; u.onerror = stop;
-    speechSynthesis.speak(u);
-    setTimeout(stop, 600 + text.length * 90);
-  } else setTimeout(stop, 400 + text.length * 45);
+  if (voiceOn()) ZEN_VOICE.say(text, stop);
+  else setTimeout(stop, 400 + text.length * 45);
 }
 
+const ids = (prefix) => LINES.filter(([id]) => id.startsWith(prefix)).map(([, w]) => w);
+const line = (id) => LINES.find(([i]) => i === id)[1];
 export const pick = (a) => a[Math.floor(Math.random() * a.length)];
-export const WRONG = [
-  'No.', 'Hmm. No.', 'Still more to learn. Much more.',
-  'The cable remembers. So do I.', 'Forty-eight volts. Zero patience.',
-  'You listened to what you sent. Listen to what returns.',
-  'Silence would have been more correct.', 'Even the click is disappointed.',
-  'Your ears are open. Your mind is on holiday.', 'Empty your cup. Then come back.',
-  'Fall seven times. Patch it right the eighth.', 'Wrong. But wrong with conviction. That is something.',
-];
-export const PASSED = ['Good. Do not smile yet.', 'The gate opens. Breathe.', 'Acceptable. The next gate is heavier.'];
-export const INTRO = 'Three gates. No hints. One mistake, and the gate closes.';
-export const LOCKED = 'The cup is not yet full. Finish every exercise. Then come.';
-export const WON = 'There is nothing left for me to teach you. Go. Record someone else.';
+export const WRONG = ids('zen-wrong-');
+export const PASSED = ids('zen-pass-');
+export const INTRO = line('zen-intro');
+export const LOCKED = line('zen-locked');
+export const WON = line('zen-won');
