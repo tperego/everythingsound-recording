@@ -16,7 +16,9 @@ esac
 [ -n "$voice" ] || { echo "Add the voice ID: bash tools/make-voice.sh $kind VOICE_ID"; exit 1; }
 
 # Ask for the key until ElevenLabs accepts it, so a wrong paste never ends up typed at the normal prompt.
-key_ok() { [ "$(curl -s -o /dev/null -w '%{http_code}' -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/models)" = "200" ]; }
+# A key that may only do Text to Speech is refused this request with "missing_permissions": it is still a valid key.
+key_ok() { local r; r="$(curl -s -w ' HTTP%{http_code}' -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/models)"
+  case "$r" in *HTTP200) return 0 ;; *missing_permission*) return 0 ;; *) return 1 ;; esac; }
 while true; do
   if [ -z "$ELEVENLABS_API_KEY" ]; then
     echo
