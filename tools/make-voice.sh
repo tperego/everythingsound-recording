@@ -1,0 +1,34 @@
+#!/bin/bash
+# Make one voice for the Recording course, step by step:
+#   bash tools/make-voice.sh exam VOICE_ID     (the signal flow examiner)
+#   bash tools/make-voice.sh zen  VOICE_ID     (Maestro Zen)
+# It asks for your ElevenLabs key (hidden, kept only while this script runs), makes one test line and plays it,
+# then asks before making all the lines. Run it from anywhere.
+set -e
+cd "$(dirname "$0")/.."
+kind="$1"; voice="$2"
+case "$kind" in
+  exam) lines=js/exam-lines.js; out=audio/exam; first=exam-q1; preset=exam ;;
+  zen)  lines=js/zen-lines.js;  out=audio/zen;  first=zen-intro; preset=zen ;;
+  *) echo "Use: bash tools/make-voice.sh exam|zen VOICE_ID"; exit 1 ;;
+esac
+[ -n "$voice" ] || { echo "Add the voice ID: bash tools/make-voice.sh $kind VOICE_ID"; exit 1; }
+
+if [ -z "$ELEVENLABS_API_KEY" ]; then
+  read -r -s -p "Paste your ElevenLabs key, then press Enter (nothing shows while you paste): " ELEVENLABS_API_KEY
+  echo
+  export ELEVENLABS_API_KEY
+fi
+
+echo "Making a test line..."
+python3 tools/voices.py --lines "$lines" --out "$out" --voice "$voice" --preset "$preset" --try "$first"
+afplay "$out/_try.mp3" || open "$out/_try.mp3"
+
+while true; do
+  read -r -p "Make ALL the lines with this voice? y = yes, n = stop, a = play it again: " ans
+  case "$ans" in
+    a|A) afplay "$out/_try.mp3" || true ;;
+    y|Y) python3 tools/voices.py --lines "$lines" --out "$out" --voice "$voice" --preset "$preset"; echo; echo "All done. Go back to Claude and say done."; break ;;
+    *) echo "Stopped. Nothing else was made."; break ;;
+  esac
+done
