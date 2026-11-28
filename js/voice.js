@@ -11,8 +11,11 @@ const engine = () => {
 };
 let pending = null; // a line asked for before the browser allowed sound: it plays on the first tap or key
 const unlock = () => {
+  const p = pending; pending = null;
+  const fresh = p && Date.now() - p.at < 30000;
+  if (fresh && p.synth) { p.play(); return; } // the browser's voice must start inside the tap itself
   const c = engine(); if (!c) return;
-  c.resume().then(() => { if (pending && Date.now() - pending.at < 8000) pending.play(); pending = null; }).catch(() => {});
+  c.resume().then(() => { if (fresh) p.play(); }).catch(() => {});
 };
 ['pointerdown', 'keydown'].forEach((e) => window.addEventListener(e, unlock, { capture: true, passive: true }));
 
@@ -66,6 +69,8 @@ export function makeVoice({ dir, lines, first = [], synth = {} }) {
   };
   function speakSynth(text, stop) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { setTimeout(stop, 400 + text.length * 45); return; }
+    // Before the first tap or key on this page the browser stays silent: keep the line for that first tap.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { pending = { play: () => speakSynth(text, stop), at: Date.now(), synth: true }; setTimeout(stop, 400 + text.length * 45); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.pitch = synth.pitch ?? 1; u.rate = synth.rate ?? 1;
     const v = browserVoice(); if (v) u.voice = v;

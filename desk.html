@@ -1424,24 +1424,17 @@ const QP={Q1:'Live room tab: choose a stand and set it up (undo each knob before
   Q7:'Record at least one pass, monitoring off-tape on the MIX bus while you record.',
   Q8:'DAW tab: Save, then Close session. Mute the speakers, switch phantom power off, put every console control back where it started, and switch the headphone amp off.',
   Q9:'Live room tab: mic off the stand and into its box first, then the shockmount, fold the stand, coil the cable (unplugged) and put the headphones away.'};
-// The examiner's words: keep them the same as js/exam-lines.js, which has their recordings.
-const ZQ={Q1:'Question one. Set up the boom stand and the mic, plug it in at Input X, and get the headphones to the musician.',
-  Q2:'Question two. Bring the mic into the console and on to the DAW. Phantom power first, then the gain.',
-  Q3:'Question three. A new session in the DAW, a mono track on input one, and give it a proper name.',
-  Q4:'Question four. Return the DAW on channel five, on the MIX bus. Listen to what comes back, not to what you send.',
-  Q5:'Question five. Build the singer\'s cue mix, and check it with AFL before it reaches their headphones.',
-  Q6:'Question six. A click from the DAW on a free channel. In the cue only, never on the MIX bus.',
-  Q7:'Question seven. Record at least one pass while you monitor off-tape.',
-  Q8:'Question eight. Save and close the session, speakers down, phantom power off, every control back to zero, headphone amp off.',
-  Q9:'Question nine. Mic back in its box first, then the shockmount. Fold the stand, coil the cable and put the headphones away.'};
-const XL={start:'Nine questions. Work from the source, one step at a time. Start with question one: the stand.',
-  plug48:'Careful: phantom power was on when you plugged in. Switch it off before you connect a mic.',
-  unplug48:'You unplugged with phantom power still on. Switch it off first, then disconnect.',
-  p48spk:'The speakers were up when the phantom power changed. Bring the speakers down first.',
-  loop:'That\'s a feedback loop. Take out the last cable you patched.',
-  p48late:'Phantom power went on after the gain. Power first, then gain.',
-  clip:'The preamp is clipping. Bring the gain down.',
-  unsaved:'You closed the session without saving. That take is lost.',
+// The examiner says only the exam questions (word for word, as in js/exam-lines.js, which has their recordings).
+const ZQ={Q1:"Question one. Mic on a boom stand, patched to Input X. Headphones for the musician.",
+  Q2:"Question two. Mic signal into the console and on to the DAW. Meter off-bus.",
+  Q3:"Question three. New DAW project, mono track. Meter the input. Return it to channel 5. Meter off-tape.",
+  Q4:"Question four. Off-tape signal to the MIX bus. Meter and monitor it.",
+  Q5:"Question five. Stereo cue mix with the mic signal to the live room. Meter and monitor it.",
+  Q6:"Question six. DAW click to the cue mix only. Meter and monitor the cue.",
+  Q7:"Question seven. Record at least one pass while confidence monitoring.",
+  Q8:"Question eight. Save and close. Neutralise the console.",
+  Q9:"Question nine. Pack up the live room."};
+const XL={start:"The signal flow exam. Nine questions. Question one. Mic on a boom stand, patched to Input X. Headphones for the musician.",
   clean:'Every simulator block is right. Well done.', pass:'You passed. Your tutor will mark the rest.', fail:'Not this time. Look at the blocks you missed, then try again.'};
 EXAM.cur=0;
 function drawExamQ(tot,max){
@@ -1452,7 +1445,7 @@ function drawExamQ(tot,max){
     return `<span class="${cls}" title="${(WHY[n]?WHY[n]():'')||(isT?'marked by your tutor':'')}">${n} · ${isT?(v===undefined?'tutor':v):(v===undefined||v===null?'—':v)}</span>`; }).join('');
   const qdone=k=>EXB.every(([qq,n,fn],i)=>qq!==QORD[k]||fn(LAST)===T||EXAM.best[i]===1);
   bar.innerHTML=`<div class="exq-head"><span class="n">Exam · question ${EXAM.cur+1} of ${QORD.length}</span><b>${QT[q]}</b><span class="tot">Score ${tot} / ${max}</span></div>
-    <p class="exq-p">${QP[q]}</p><div class="exq-bl">${chips}</div>
+    <div class="exq-bl">${chips}</div>
     <div class="exq-nav"><button class="b" data-exq="-1" ${EXAM.cur?'':'disabled'}>← Back</button><span class="dots">${QORD.map((x,k)=>`<button class="b ${k===EXAM.cur?'cur':''} ${qdone(k)?'on':''}" data-exqi="${k}" aria-label="Question ${k+1}">${k+1}</button>`).join('')}</span><button class="b" data-exq="1" ${EXAM.cur<QORD.length-1?'':'disabled'}>Next →</button><button class="b amber" data-goto="exam">Full scoresheet</button></div>`;
 }
 function examGo(k){ k=Math.max(0,Math.min(QORD.length-1,k)); if(k===EXAM.cur) return; EXAM.cur=k; zen(ZQ[QORD[k]],'calm'); drawExam(); }
@@ -1517,7 +1510,7 @@ const FW={prev:null,S:null,cool:{}};
 function fault(kind,line){
   const now=Date.now(); if(FW.cool[line]&&now-FW.cool[line]<4000) return; FW.cool[line]=now;
   const pen=PEN[kind]&&EMBED?`−${PEN[kind]} XP`:PEN[kind]?`In the course this costs ${PEN[kind]} XP.`:'';
-  zen(EXAM.on?XL[line]:ZL[line],'stern',pen);
+  if(!EXAM.on) zen(ZL[line],'stern',pen);
   if(PEN[kind]) tell({type:'fault',kind,line});
   if(typeof TASKS!=='undefined'&&TASK&&TASKS[TASK]&&TASKS[TASK].strict&&!TK.done) TK.failed=TK.failed||ZL[line];
 }
@@ -1712,7 +1705,7 @@ function dawFile(x){
   if(x==='track') return dawDialog('track');
   if(x==='save'){ ses.saved=true; ses.dirty=false; dawMsg='Session saved.'; }
   if(x==='close'){ if(A.rec) A.rec=null; S.daw.play=false;
-    const lost=ses.dirty||!ses.saved; if(lost){ EXAM.ev.closedUnsaved=EXAM.ev.closedUnsaved||EXAM.on; zen(EXAM.on?XL.unsaved:'You closed it without saving. The take is gone. So is the singer\'s patience.','stern'); }
+    const lost=ses.dirty||!ses.saved; if(lost){ EXAM.ev.closedUnsaved=EXAM.ev.closedUnsaved||EXAM.on; if(!EXAM.on) zen('You closed it without saving. The take is gone. So is the singer\'s patience.','stern'); }
     Object.assign(ses,{open:false,closed:true}); dawMsg=lost?'Closed without saving: the changes are lost.':'Session saved and closed.'; }
   render();
 }
