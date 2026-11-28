@@ -21,7 +21,7 @@ and never writes it anywhere. Nothing else is needed (Python's standard library 
     # remake one line after changing it
     python3 tools/voices.py --lines js/zen-lines.js --out audio/zen --voice ZEN_VOICE_ID --only zen-won --force
 
---preset zen (default) is slow, steady and grave; --preset exam is calm, even and a little unhurried. Any of
+--preset zen (default) is slow, steady and grave; --preset exam is calm, flat and a little bored, like her thousandth exam. Any of
 --stability, --similarity, --style and --speed overrides the preset. Lines that already have a file are
 skipped unless you pass --force. <out>/manifest.json lists the recordings that exist; the pages play those
 and use the browser's voice for the rest.
@@ -40,7 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PRESETS = {
     'zen': {'stability': 0.6, 'similarity': 0.8, 'style': 0.15, 'speed': 0.85},
-    'exam': {'stability': 0.7, 'similarity': 0.8, 'style': 0.05, 'speed': 0.95},  # calm, even and unhurried
+    'exam': {'stability': 0.78, 'similarity': 0.8, 'style': 0.0, 'speed': 0.97},  # calm, flat, a little bored
 }
 API = 'https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128'
 
