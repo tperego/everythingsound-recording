@@ -1373,6 +1373,9 @@ const QT={Q1:'Mic on a boom stand, patched to Input X; headphones for the musici
   Q3:'New DAW project, mono track; meter the input; return it to channel 5; meter off-tape',Q4:'Off-tape signal to the MIX bus; meter and monitor it',
   Q5:'Stereo cue mix with the mic signal to the live room; meter and monitor it',Q6:'DAW click to the cue mix only; meter and monitor the cue',
   Q7:'Record at least one pass while confidence monitoring',Q8:'Save and close; neutralise the console',Q9:'Pack up the live room',All:'Throughout'};
+const qt=q=>QT[q].replace('Input X','Input '+(XC+1));
+const NUMW=['one','two','three','four','five','six','seven','eight'];
+const zq=q=>q==='Q1'?ZQ.Q1.replace('Input X','Input '+NUMW[XC]):ZQ[q];
 function examTrack(R){
   if(!EXAM.on) return;
   const c=S.ch[XC], P=EXAM.prev||{}, ev=EXAM.ev, F=EXAM.fault;
@@ -1407,7 +1410,7 @@ function drawExam(){
   let auto=0, tut=0, max=0, html='', cur='';
   EXB.forEach(([q,n,fn],k)=>{ const isT=fn(LAST)===T, v=isT?EXAM.tutor[k]:EXAM.best[k];
     max++; if(v!==undefined&&v!==null) (isT?tut+=v:auto+=v);
-    if(q!==cur){ if(cur) html+='</div>'; cur=q; html+=`<div class="exq"><h3><span>${q} · ${QT[q]}</span></h3>`; }
+    if(q!==cur){ if(cur) html+='</div>'; cur=q; html+=`<div class="exq"><h3><span>${q} · ${qt(q)}</span></h3>`; }
     const cls=v===1?'s1':v===0.5?'s05':v===0?'s0':'', txt=v===undefined||v===null?(isT?'tutor':'—'):String(v);
     const why=(WHY[n]?WHY[n]():'')||(isT?(EMBED?'marked by your tutor in the studio':'tutor: click the score to mark it'):'');
     html+=`<div class="exr"><span>${n}</span>${isT&&!EMBED?`<button class="sc ${cls}" data-exk="${k}" aria-label="Tutor mark for ${n}">${txt}</button>`:`<span class="sc ${cls}">${txt}</span>`}<span class="why">${why}</span></div>`; });
@@ -1419,8 +1422,8 @@ function drawExam(){
 }
 // ---- the question in hand, always on screen while the exam runs ----
 const QORD=['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9'];
-const QP={Q1:'Live room tab: choose a stand and set it up (undo each knob before you move a joint), fit the shockmount, put the condenser mic in it, and patch it to Input X: the wall box given at the start of the exam, which feeds the channel with the same number. Give the musician headphones: plug them in and switch the headphone amp on.',
-  Q2:'Bring the mic into its channel, the one Input X feeds: choose the mic input, phantom power, and set the preamp so the channel meter reads −6 to +6 dB. Send it down the channel path to the REC bus with the fader at 0 dB, and meter it off-bus.',
+const QP={Q1:'Live room tab: choose a stand and set it up (undo each knob before you move a joint), fit the shockmount, put the condenser mic in it, and patch it to the input named in the question: that wall box feeds the channel with the same number. Give the musician headphones: plug them in and switch the headphone amp on.',
+  Q2:'Bring the mic into its channel, the one with the same number as its input: choose the mic input, phantom power, and set the preamp so the channel meter reads −6 to +6 dB. Send it down the channel path to the REC bus with the fader at 0 dB, and meter it off-bus.',
   Q3:'DAW tab: New session…, then New track… (one mono audio track) and name it. Set its input so you can meter the mic in the DAW. Send the track output to channel 5 and meter it there, off-tape.',
   Q4:'Put the off-tape signal (channel 5) on the MIX bus and meter it. Choose MIX as the control-room source, check its meter, and listen on the speakers.',
   Q5:'Build a stereo cue mix for the singer from the off-tape signal: pre-fader, send and master up. Meter the cue, check it in the control room with AFL, then raise the headphone levels so it reaches the cans.',
@@ -1457,7 +1460,7 @@ function drawExamQ(tot,max){
     const cls=isT?'t':v===1?'s1':v===0.5?'s05':v===0?'s0':'';
     return `<span class="${cls}" title="${(WHY[n]?WHY[n]():'')||(isT?'marked by your tutor':'')}">${n} · ${isT?(v===undefined?'tutor':v):(v===undefined||v===null?'—':v)}</span>`; }).join('');
   const at=EXAM.at||0, handed=k=>!!EXAM.handed[QORD[k]], viewing=EXAM.cur;
-  bar.innerHTML=`<div class="exq-head"><span class="n">Exam · question ${EXAM.cur+1} of ${QORD.length} · Input X = wall box ${XC+1}</span><b>${QT[q]}</b><span class="tot">Score ${tot} / ${max}</span></div>
+  bar.innerHTML=`<div class="exq-head"><span class="n">Exam · question ${EXAM.cur+1} of ${QORD.length} · Input ${XC+1} = wall box ${XC+1}, channel ${XC+1}</span><b>${qt(q)}</b><span class="tot">Score ${tot} / ${max}</span></div>
     <div class="exq-bl">${chips}</div>
     ${handed(viewing)?`<p class="exq-in">✓ Handed in. This question is closed: you can read it, not change it.</p>`:''}
     <div class="exq-nav"><button class="b" data-exq="-1" ${viewing?'':'disabled'}>← Back</button><span class="dots">${QORD.map((x,k)=>`<button class="b ${k===viewing?'cur':''} ${handed(k)?'on':''}" data-exqi="${k}" ${k>at?'disabled':''} aria-label="Question ${k+1}${handed(k)?', handed in':k>at?', not open yet':''}">${k+1}</button>`).join('')}</span>${viewing===at?`<button class="b green" data-exdone="1">Done with question ${at+1} ✓</button>`:`<button class="b" data-exqi="${at}">Back to question ${at+1} →</button>`}<button class="b amber" data-goto="exam">Full scoresheet</button></div>`;
@@ -1470,12 +1473,12 @@ function examDone(){
   EXB.forEach(([qq,n,fn],k)=>{ if(qq!==q||fn(LAST)===T) return; if(EXAM.best[k]===undefined||EXAM.best[k]===null) EXAM.best[k]=0; });
   EXAM.handed[q]=true;
   if(at>=QORD.length-1){ drawExam(); $('exStop').click(); return; }
-  EXAM.at=at+1; EXAM.cur=EXAM.at; zen(ZQ[QORD[EXAM.at]],'calm',null,'exam'); render();
+  EXAM.at=at+1; EXAM.cur=EXAM.at; zen(zq(QORD[EXAM.at]),'calm',null,'exam'); render();
 }
 $('exambar').addEventListener('click',e=>{ const a=e.target.closest('[data-exq]'), b=e.target.closest('[data-exqi]');
   const d=e.target.closest('[data-exdone]'); if(d){ examDone(); return; }
   if(a) examGo(EXAM.cur+(+a.dataset.exq)); else if(b) examGo(+b.dataset.exqi); });
-$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; XC=XPICK[Math.floor(Math.random()*XPICK.length)]; S=examState(); { const b=$('exBrief'); b.innerHTML=b.innerHTML.replace(/<b>(Input X|wall box \d)<\/b>[^.]*?\)/, `<b>wall box ${XC+1}</b> (Input X = channel ${XC+1})`); } Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,at:0,handed:{},hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
+$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; XC=XPICK[Math.floor(Math.random()*XPICK.length)]; S=examState(); { const b=$('exBrief'); b.innerHTML=b.innerHTML.replace(/<b>(Input X|wall box \d)<\/b>[^.]*?\)/, `<b>wall box ${XC+1}</b> (Input ${XC+1}, channel ${XC+1})`); } Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,at:0,handed:{},hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start.replace('Input X','Input '+NUMW[XC]),'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
 $('exStop').addEventListener('click',()=>{ EXAM.on=false; render(); });
 $('exTab').addEventListener('click',e=>{ const b=e.target.closest('[data-exk]'); if(!b||EMBED) return; const k=+b.dataset.exk, v=EXAM.tutor[k];
   EXAM.tutor[k]=v===undefined?1:v===1?0.5:v===0.5?0:undefined; drawExam(); });
