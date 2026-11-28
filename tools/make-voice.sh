@@ -2,11 +2,12 @@
 # Make one voice for the Recording course, step by step:
 #   bash tools/make-voice.sh exam VOICE_ID     (the signal flow examiner)
 #   bash tools/make-voice.sh zen  VOICE_ID     (Maestro Zen)
+#   bash tools/make-voice.sh exam VOICE_ID exam-hint-q1 exam-hint-q2   (remake only these lines, then play them)
 # It asks for your ElevenLabs key (hidden, kept only while this script runs), makes one test line and plays it,
 # then asks before making all the lines. Run it from anywhere.
 set -e
 cd "$(dirname "$0")/.."
-kind="$1"; voice="$2"
+kind="$1"; voice="$2"; shift 2 || true; only=("$@")
 case "$kind" in
   exam) lines=js/exam-lines.js; out=audio/exam; first=exam-q1; preset=exam ;;
   zen)  lines=js/zen-lines.js;  out=audio/zen;  first=zen-intro; preset=zen ;;
@@ -18,6 +19,12 @@ if [ -z "$ELEVENLABS_API_KEY" ]; then
   read -r -s -p "Paste your ElevenLabs key, then press Enter (nothing shows while you paste): " ELEVENLABS_API_KEY
   echo
   export ELEVENLABS_API_KEY
+fi
+
+if [ ${#only[@]} -gt 0 ]; then
+  python3 tools/voices.py --lines "$lines" --out "$out" --voice "$voice" --preset "$preset" --only "${only[@]}" --force
+  for id in "${only[@]}"; do echo "Playing $id"; afplay "$out/$id.mp3" || true; done
+  echo; echo "All done. Go back to Claude and say done."; exit 0
 fi
 
 echo "Making a test line..."

@@ -542,7 +542,7 @@ button.sc{cursor:pointer;width:100%}
   <section class="view" id="view-exam" hidden>
     <section class="card">
       <div class="card-h"><h2>Signal flow exam (formative)</h2><div class="row" style="flex:0 0 auto"><button class="tool" id="exStart">Start exam</button><button class="tool" id="exStop">End exam</button></div></div>
-      <p class="note" id="exBrief">Start the exam to zero the console and the studio. One condenser mic is waiting in the live room on <b>wall box 1</b> (Input X = channel 1). Bring the DAW return back on <b>channel 5</b>, and the click on any other free channel. Each block scores 1 (done right), 0.5 (partly done) or 0 (fundamental error, such as 48V switched on after the gain, or a mic unplugged with 48V on). Scores lock in once earned, so you can move on; a fundamental error sets the block to 0. Only General attitude is left to the tutor; on the standalone desk the tutor can click its score.</p>
+      <p class="note" id="exBrief">Start the exam to zero the console and the studio. One condenser mic is waiting in the live room on <b>Input X</b>: a wall box chosen at random when you start (it feeds the channel with the same number). Bring the DAW return back on <b>channel 5</b>, and the click on any other free channel. Each block scores 1 (done right), 0.5 (partly done) or 0 (fundamental error, such as 48V switched on after the gain, or a mic unplugged with 48V on). Scores lock in once earned, so you can move on; a fundamental error sets the block to 0. Only General attitude is left to the tutor; on the standalone desk the tutor can click its score.</p>
       <div class="extot" id="exTot"></div>
       <div class="extab" id="exTab"></div>
     </section>
@@ -1275,12 +1275,14 @@ function drawEx(R){
 }
 
 // ================= exam (formative, scored per block 1 / 0.5 / 0) =================
-// Mirrors the tutor's MarkingSheet_Template: Q1-Q9, one row per block. Input X = channel 1, return channel = 5.
-const XC=0, RC=4, VOC='Vocal';
+// Mirrors the tutor's MarkingSheet_Template: Q1-Q9, one row per block. Return channel = 5.
+// Input X (XC, a channel index) is picked at random from wall boxes 1–4 and 6–7 when an exam starts (5 is the return,
+// 8 stays free for the click). Outside the exam it is wall box 1, so the tasks and free play are unchanged.
+let XC=0; const RC=4, VOC='Vocal', XPICK=[0,1,2,3,5,6];
 const EXAM={on:false,best:{},tutor:{},fault:{},note:{},prev:null,ev:{},q7:false,hints:{}};
 function examState(){
   const d=defaultState();
-  d.room=d.room.map((r,k)=>k===0?{src:'vocal',mic:'cond',plug:false}:{src:null,mic:r.mic,plug:false});
+  d.room=d.room.map((r,k)=>k===XC?{src:'vocal',mic:'cond',plug:false}:{src:null,mic:r.mic,plug:false});
   d.ch.forEach(c=>{ c.gain=15; c.fader=0; });
   const C=d.c; C.recMaster=0; C.master=0; C.monLvl=0; C.cueA.lvl=0; C.cueB.lvl=0; C.fx.forEach(f=>f.lvl=0);
   C.fbA.lvl=0; C.fbB.lvl=0; C.trkM.forEach(m=>m.lvl=0); C.ret.forEach(r=>r.lvl=0);
@@ -1316,7 +1318,7 @@ const EXB=[
    return tall&&boom&&m.h.tight&&m.a.tight?1:0.5; }],
  ['Q1','Shockmount handling',()=>{ const m=S.mic1; if(!m.holder) return null; return m.holder==='ok'&&m.mic==='mount'&&m.ring?1:m.holder==='wrong'?0.5:null; }],
  ['Q1','Mic handling',()=>EXAM.ev.micCable?0:S.mic1.mic==='mount'&&S.mic1.ring?1:null],
- ['Q1','XLR patched',()=>EXAM.fault.plug48?0:S.room[0].plug?1:null],
+ ['Q1','XLR patched',()=>EXAM.fault.plug48?0:S.room[XC].plug?1:null],
  ['Q1','HP patched',()=>S.hp.plugA||S.hp.plugB?1:null],
  ['Q1','HP amp on',()=>S.hp.on?1:null],
  ['Q2','Mic input',R=>S.ch[XC].flip&&has(R.chans[XC].chIn,VOC)?1:null],
@@ -1361,7 +1363,7 @@ const EXB=[
  ['Q8','HP amp off',()=>EXAM.q7&&!S.hp.on?1:null,1],
  ['Q9','Mic off stand first',()=>!EXAM.q7?null:EXAM.ev.foldMic?0:S.mic1.mic==='box'&&S.mic1.folded?1:null,1],
  ['Q9','Shockmount',()=>!EXAM.q7?null:S.mic1.mic==='box'&&!S.mic1.holder?1:null,1],
- ['Q9','Cables coiled',()=>!EXAM.q7||S.room[0].plug?null:coilScore(S.mic1.coil),1],
+ ['Q9','Cables coiled',()=>!EXAM.q7||S.room[XC].plug?null:coilScore(S.mic1.coil),1],
  ['Q9','Headphones put away',()=>EXAM.q7&&!S.hp.plugA&&!S.hp.plugB?1:null,1],
  ['All','General attitude',()=>T],
 ];
@@ -1372,9 +1374,9 @@ const QT={Q1:'Mic on a boom stand, patched to Input X; headphones for the musici
 function examTrack(R){
   if(!EXAM.on) return;
   const c=S.ch[XC], P=EXAM.prev||{}, ev=EXAM.ev, F=EXAM.fault;
-  if(c.phantom&&!P.ph&&c.gain>15&&S.room[0].plug) F.p48late=true;
-  if(S.room[0].plug&&!P.plug&&c.phantom) F.plug48=true;
-  if(!S.room[0].plug&&P.plug&&c.phantom) F.unplug48=true;
+  if(c.phantom&&!P.ph&&c.gain>15&&S.room[XC].plug) F.p48late=true;
+  if(S.room[XC].plug&&!P.plug&&c.phantom) F.plug48=true;
+  if(!S.room[XC].plug&&P.plug&&c.phantom) F.unplug48=true;
   if(!c.phantom&&P.ph&&EXAM.q7) ev.p48offSpk=spk();
   const L=R.chans[XC].chLvl; if(L!==null&&L>12&&!LN(c)) F.clip=true;
   if(S.c.cueA.afl&&has(R.F.cuea.sigs,VOC)) ev.cueMeter=true;
@@ -1382,7 +1384,7 @@ function examTrack(R){
   if(has(R.D.solo,'Click')&&(S.c.cueA.afl||S.c.cueB.afl||S.c.fbA.afl||S.c.fbB.afl)){ ev.clickMeter=true; if(spk()) ev.clickHeard=true; }
   if(A.rec&&!A.rec.done){ if(S.c.mon==='mix'&&has(R.D.mon,VOC)&&!R.D.anySolo) ev.offTapeRec=true; else if(S.c.mon==='rec') ev.recOnRec=true; }
   if(S.daw.tr.some(t=>t.take&&t.take.kind==='buf'&&has(t.take.sigs,VOC+' (DAW)'))) EXAM.q7=true;
-  EXAM.prev={ph:c.phantom,plug:S.room[0].plug};
+  EXAM.prev={ph:c.phantom,plug:S.room[XC].plug};
   EXB.forEach(([q,n,fn,live],k)=>{ const v=fn(R); if(v===T) return;
     if(live) EXAM.best[k]=v; else if(v===0) EXAM.best[k]=0; else if(v!==null&&EXAM.best[k]!==0) EXAM.best[k]=Math.max(EXAM.best[k]??0,v); });
 }
@@ -1394,7 +1396,7 @@ const WHY={'XLR patched':()=>EXAM.fault.plug48?'cable plugged in with 48V on':''
   'Send to cue mix':()=>'click in the cue, not on the MIX bus', 'Off-tape monitoring':()=>'listen to the MIX bus while recording',
   'Mic stand choice':()=>S.mic1.stand?STANDS[S.mic1.stand].n:'Live room: choose a stand', 'Mic stand handling':()=>EXAM.ev.forced?'a joint was forced with its knob tight':'undo the knob, move, tighten: 140 cm or more, boom between −10° and 50°',
   'Shockmount handling':()=>S.mic1.holder==='wrong'?'the holder was spun onto the thread':'joint into the holder, mic in, ring locked', 'Mic handling':()=>EXAM.ev.micCable?'mic lifted by its cable':'by the body, into the shockmount',
-  'New DAW Project':()=>'DAW tab: New session…', 'Mono audio track':()=>'one mic: a mono audio track, input 1', 'Name':()=>'name the track after its source, not Audio 1',
+  'New DAW Project':()=>'DAW tab: New session…', 'Mono audio track':()=>`one mic: a mono audio track, input ${XC+1}`, 'Name':()=>'name the track after its source, not Audio 1',
   'Save and close DAW project':()=>EXAM.ev.closedUnsaved?'closed without saving':'Save, then Close session (after the recording)',
   'Mic off stand first':()=>EXAM.ev.foldMic?'tried to fold the stand with the mic on it':'mic into its box, then fold the stand', 'Shockmount':()=>'take the shockmount off once the mic is away',
   'Cables coiled':()=>S.mic1.coil.done?'':'unplug, then coil: right size, over and under'};
@@ -1415,8 +1417,8 @@ function drawExam(){
 }
 // ---- the question in hand, always on screen while the exam runs ----
 const QORD=['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9'];
-const QP={Q1:'Live room tab: choose a stand and set it up (undo each knob before you move a joint), fit the shockmount, put the condenser mic in it, and patch it to Input X (wall box 1, which feeds channel 1). Give the musician headphones: plug them in and switch the headphone amp on.',
-  Q2:'Bring the mic into channel 1: choose the mic input, phantom power, and set the preamp so the channel meter reads −6 to +6 dB. Send it down the channel path to the REC bus with the fader at 0 dB, and meter it off-bus.',
+const QP={Q1:'Live room tab: choose a stand and set it up (undo each knob before you move a joint), fit the shockmount, put the condenser mic in it, and patch it to Input X: the wall box given at the start of the exam, which feeds the channel with the same number. Give the musician headphones: plug them in and switch the headphone amp on.',
+  Q2:'Bring the mic into its channel, the one Input X feeds: choose the mic input, phantom power, and set the preamp so the channel meter reads −6 to +6 dB. Send it down the channel path to the REC bus with the fader at 0 dB, and meter it off-bus.',
   Q3:'DAW tab: New session…, then New track… (one mono audio track) and name it. Set its input so you can meter the mic in the DAW. Send the track output to channel 5 and meter it there, off-tape.',
   Q4:'Put the off-tape signal (channel 5) on the MIX bus and meter it. Choose MIX as the control-room source, check its meter, and listen on the speakers.',
   Q5:'Build a stereo cue mix for the singer from the off-tape signal: pre-fader, send and master up. Meter the cue, check it in the control room with AFL, then raise the headphone levels so it reaches the cans.',
@@ -1453,14 +1455,14 @@ function drawExamQ(tot,max){
     const cls=isT?'t':v===1?'s1':v===0.5?'s05':v===0?'s0':'';
     return `<span class="${cls}" title="${(WHY[n]?WHY[n]():'')||(isT?'marked by your tutor':'')}">${n} · ${isT?(v===undefined?'tutor':v):(v===undefined||v===null?'—':v)}</span>`; }).join('');
   const qdone=k=>EXB.every(([qq,n,fn],i)=>qq!==QORD[k]||fn(LAST)===T||EXAM.best[i]===1);
-  bar.innerHTML=`<div class="exq-head"><span class="n">Exam · question ${EXAM.cur+1} of ${QORD.length}</span><b>${QT[q]}</b><span class="tot">Score ${tot} / ${max}</span></div>
+  bar.innerHTML=`<div class="exq-head"><span class="n">Exam · question ${EXAM.cur+1} of ${QORD.length} · Input X = wall box ${XC+1}</span><b>${QT[q]}</b><span class="tot">Score ${tot} / ${max}</span></div>
     <div class="exq-bl">${chips}</div>
     <div class="exq-nav"><button class="b" data-exq="-1" ${EXAM.cur?'':'disabled'}>← Back</button><span class="dots">${QORD.map((x,k)=>`<button class="b ${k===EXAM.cur?'cur':''} ${qdone(k)?'on':''}" data-exqi="${k}" aria-label="Question ${k+1}">${k+1}</button>`).join('')}</span><button class="b" data-exq="1" ${EXAM.cur<QORD.length-1?'':'disabled'}>Next →</button><button class="b amber" data-goto="exam">Full scoresheet</button></div>`;
 }
 function examGo(k){ k=Math.max(0,Math.min(QORD.length-1,k)); if(k===EXAM.cur) return; EXAM.cur=k; zen(ZQ[QORD[k]],'calm'); drawExam(); }
 $('exambar').addEventListener('click',e=>{ const a=e.target.closest('[data-exq]'), b=e.target.closest('[data-exqi]');
   if(a) examGo(EXAM.cur+(+a.dataset.exq)); else if(b) examGo(+b.dataset.exqi); });
-$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; S=examState(); Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
+$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; XC=XPICK[Math.floor(Math.random()*XPICK.length)]; S=examState(); { const b=$('exBrief'); b.innerHTML=b.innerHTML.replace(/<b>(Input X|wall box \d)<\/b>[^.]*?\)/, `<b>wall box ${XC+1}</b> (Input X = channel ${XC+1})`); } Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
 $('exStop').addEventListener('click',()=>{ EXAM.on=false; render(); });
 $('exTab').addEventListener('click',e=>{ const b=e.target.closest('[data-exk]'); if(!b||EMBED) return; const k=+b.dataset.exk, v=EXAM.tutor[k];
   EXAM.tutor[k]=v===undefined?1:v===1?0.5:v===0.5?0:undefined; drawExam(); });
@@ -1785,7 +1787,7 @@ $('hpamp').innerHTML=`<div class="pnl-t">HEADPHONE AMP</div>${pb('hp.on','AMP ON
   <div class="kb">${RK({path:'hp.a',label:'HP A',min:0,max:10,sm:true,tip:'hpLvl',fmt:'lvdb',aria:'Headphones A level'})}${pb('hp.plugA','HP A PLUGGED','amber','hpPlug')}</div>
   <div class="kb">${RK({path:'hp.b',label:'HP B',min:0,max:10,sm:true,tip:'hpLvl',fmt:'lvdb',aria:'Headphones B level'})}${pb('hp.plugB','HP B PLUGGED','amber','hpPlug')}</div>`;
 $('view-room').addEventListener('click',e=>{ const b=e.target.closest('[data-plug]'); if(!b) return; const r=S.room[b.dataset.plug]; if(!r.src) return; r.plug=!r.plug;
-  if(r.plug&&+b.dataset.plug===0) S.mic1.coil={size:null,loops:[],done:false}; // plugged in = laid out, no longer coiled
+  if(r.plug&&+b.dataset.plug===XC) S.mic1.coil={size:null,loops:[],done:false}; // plugged in = laid out, no longer coiled
   render(); });
 $('stations').addEventListener('input',e=>{ const d=e.target.dataset; if(d.room===undefined) return; const r=S.room[d.room];
   if(d.k==='src'){ r.src=e.target.value||null; if(r.src){ r.mic=INSTR[r.src].mics[0]; r.plug=true; } } else r.mic=e.target.value;
@@ -1835,15 +1837,15 @@ function drawStage(){
   M+=`<div class="st-row"><span>Mic:</span>${m.mic==='box'?b('take:body','Take it out by the body')+b('take:cable','Take it out by the cable')
     :m.mic==='hand'?b('mount','Put it in the shockmount')+b('box','Back in its box')
     :`<b>in the shockmount</b><button class="knob-t ${m.ring?'':'loose'}" type="button" data-st="ring">${m.ring?'ring locked':'ring unlocked'}</button>${b('unmount','Take it off, into its box')}`}</div>`;
-  const plugged=S.room[0].plug;
-  let C=`<div class="st-row"><b>Cable · wall box 1</b></div>`;
-  if(plugged) C+='<p class="st-do">In use: plugged into wall box 1. To coil it, unplug it first (48V off).</p>';
+  const plugged=S.room[XC].plug;
+  let C=`<div class="st-row"><b>Cable · wall box ${XC+1}</b></div>`;
+  if(plugged) C+=`<p class="st-do">In use: plugged into wall box ${XC+1}. To coil it, unplug it first (48V off).</p>`;
   else if(m.mic!=='box') C+='<p class="st-do">Unplugged from the wall box, but still on the mic. Put the mic in its box first, then coil the cable.</p>';
   else if(!c.size) C+=`<p class="st-do">Coil the cable. First, how big is the coil?</p><div class="st-row">${Object.entries(COILS).map(([k,v])=>b('size:'+k,v)).join('')}</div>`;
   else if(!c.done) C+=`<div class="st-row"><span>Loop ${c.loops.length+1} of 8:</span>${b('loop:over','Over (O)')}${b('loop:under','Under (U)')}</div><p class="st-note">Over and under, alternating, so the twists cancel out.</p>`;
   else { const sc=coilScore(c); C+=`<p class="st-note">Coiled, ${COILS[c.size].toLowerCase()} · ${sc===1?'no twists':sc===0.5?'nearly':'twisted'}.</p>`; }
   if(!plugged&&m.mic==='box'&&(c.size||c.loops.length)) C+=`<div class="st-row">${b('uncoil','Uncoil and start again')}</div>`;
-  $('stage1').innerHTML=`<div class="st-col">${standSVG(m)}</div><div class="st-col"><h4>Stand and microphone · station 1</h4>${L}${M}</div><div class="st-col"><h4>Cable</h4>${C}${coilSVG(c)}</div>`;
+  $('stage1').innerHTML=`<div class="st-col">${standSVG(m)}</div><div class="st-col"><h4>Stand and microphone</h4>${L}${M}</div><div class="st-col"><h4>Cable</h4>${C}${coilSVG(c)}</div>`;
 }
 function stageAct(act,val){
   const m=S.mic1, [k,v]=act.split(':'), ev=EXAM.ev;
@@ -1866,7 +1868,7 @@ function stageAct(act,val){
 $('stage1').addEventListener('click',e=>{ const t=e.target.closest('button[data-st]'); if(t) stageAct(t.dataset.st); });
 $('stage1').addEventListener('change',e=>{ const t=e.target.closest('input[data-st]'); if(t) stageAct(t.dataset.st,t.value); });
 document.addEventListener('keydown',e=>{ if($('view-room').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const c=S.mic1.coil;
-  if(!S.room[0].plug&&S.mic1.mic==='box'&&c.size&&!c.done&&/^[ou]$/i.test(e.key)) stageAct('loop:'+(e.key.toLowerCase()==='o'?'over':'under')); });
+  if(!S.room[XC].plug&&S.mic1.mic==='box'&&c.size&&!c.done&&/^[ou]$/i.test(e.key)) stageAct('loop:'+(e.key.toLowerCase()==='o'?'over':'under')); });
 
 // ================= outboard units =================
 const rk=(path,label,min,max,o={})=>RK(Object.assign({path,label,min,max,aria:label,lg:true},o));
@@ -2151,7 +2153,7 @@ async function setAudio(on){
 $('play').addEventListener('click',()=>setAudio(!A.on));
 document.querySelectorAll('[data-listen]').forEach(b=>b.addEventListener('click',()=>{ A.listen=b.dataset.listen; document.querySelectorAll('[data-listen]').forEach(x=>x.classList.toggle('on',x===b)); if(A.ctx) render(); }));
 $('vol').addEventListener('input',()=>{ if(A.ctx) A.master.gain.setTargetAtTime((+$('vol').value/10)*0.9,A.ctx.currentTime,0.02); });
-$('reset').addEventListener('click',()=>{ A.rec=null; A.takeBuf=[]; dawMsg=''; S=defaultState(); render(); });
+$('reset').addEventListener('click',()=>{ A.rec=null; A.takeBuf=[]; dawMsg=''; XC=0; S=defaultState(); render(); });
 
 // ================= task mode (recording.everythingsoundacademy.com lessons) =================
 // desk.html?task=ID loads a studio set up for that task, shows the brief, checks it live,
@@ -2355,7 +2357,7 @@ $('exStop').addEventListener('click',()=>{ let auto=0,autoMax=0,tot=0; EXB.forEa
   // every block, for the tutor's Inbox: simulator scores as earned, tutor blocks left for the tutor
   const blocks=EXB.map(([q,n,fn],k)=>{ const isT=fn(LAST)===T, v=isT?EXAM.tutor[k]:EXAM.best[k];
     return {q,name:n,by:isT?'tutor':'sim',score:v===undefined||v===null?null:v,why:(WHY[n]?WHY[n]():'')||''}; });
-  tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT,hints:QORD.filter(q=>EXAM.hints[q])});
+  tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT,hints:QORD.filter(q=>EXAM.hints[q]),inputX:XC+1});
   const r=autoMax?auto/autoMax:0;
   zen(auto===autoMax?XL.clean:r>=0.7?XL.pass:XL.fail,auto===autoMax?'pleased':r>=0.7?'calm':'stern',`Simulator blocks: ${auto} / ${autoMax}`,'exam'); });
 
