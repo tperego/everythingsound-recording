@@ -15,11 +15,23 @@ case "$kind" in
 esac
 [ -n "$voice" ] || { echo "Add the voice ID: bash tools/make-voice.sh $kind VOICE_ID"; exit 1; }
 
-if [ -z "$ELEVENLABS_API_KEY" ]; then
-  read -r -s -p "Paste your ElevenLabs key, then press Enter (nothing shows while you paste): " ELEVENLABS_API_KEY
-  echo
-  export ELEVENLABS_API_KEY
-fi
+# Ask for the key until ElevenLabs accepts it, so a wrong paste never ends up typed at the normal prompt.
+key_ok() { [ "$(curl -s -o /dev/null -w '%{http_code}' -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/models)" = "200" ]; }
+while true; do
+  if [ -z "$ELEVENLABS_API_KEY" ]; then
+    echo
+    echo "  >>> Paste your ElevenLabs API key HERE (it starts with sk_), then press Enter."
+    read -r -s -p "  >>> Nothing shows while you paste. Key: " ELEVENLABS_API_KEY
+    echo
+    ELEVENLABS_API_KEY="$(printf '%s' "$ELEVENLABS_API_KEY" | tr -d '[:space:]')"
+  fi
+  case "$ELEVENLABS_API_KEY" in
+    sk_*) if key_ok; then echo "  Key accepted."; export ELEVENLABS_API_KEY; break; fi
+          echo "  ElevenLabs did not accept that key. Copy it again from ElevenLabs (Developers > API Keys) and paste it here." ;;
+    *) echo "  That is not an API key (a key starts with sk_). Copy the key from ElevenLabs and paste it here." ;;
+  esac
+  ELEVENLABS_API_KEY=""
+done
 
 if [ ${#only[@]} -gt 0 ]; then
   python3 tools/voices.py --lines "$lines" --out "$out" --voice "$voice" --preset "$preset" --only "${only[@]}" --force
