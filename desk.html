@@ -1277,7 +1277,7 @@ function drawEx(R){
 // ================= exam (formative, scored per block 1 / 0.5 / 0) =================
 // Mirrors the tutor's MarkingSheet_Template: Q1-Q9, one row per block. Input X = channel 1, return channel = 5.
 const XC=0, RC=4, VOC='Vocal';
-const EXAM={on:false,best:{},tutor:{},fault:{},note:{},prev:null,ev:{},q7:false};
+const EXAM={on:false,best:{},tutor:{},fault:{},note:{},prev:null,ev:{},q7:false,hints:{}};
 function examState(){
   const d=defaultState();
   d.room=d.room.map((r,k)=>k===0?{src:'vocal',mic:'cond',plug:false}:{src:null,mic:r.mic,plug:false});
@@ -1436,6 +1436,15 @@ const ZQ={Q1:"Question one. Mic on a boom stand, patched to Input X. Headphones 
   Q9:"Question nine. Pack up the live room."};
 const XL={start:"The signal flow exam. Nine questions. Question one. Mic on a boom stand, patched to Input X. Headphones for the musician.",
   clean:'Every simulator block is right. Well done.', pass:'You passed. Your tutor will mark the rest.', fail:'Not this time. Look at the blocks you missed, then try again.'};
+// After 90 seconds without progress on the current question (nothing done, or only wrong attempts) the examiner
+// gives that question's hint, once. The hints used go to the tutor with the exam. Same words as js/exam-lines.js.
+const HINT=Object.fromEntries(Object.entries(QP).map(([q,t])=>[q,'Hint. '+t]));
+const HINT_MS=90000;
+const qProg=q=>EXB.reduce((a,[qq],i)=>a+(qq===q?(EXAM.best[i]||0):0),0);
+setInterval(()=>{ if(!EXAM.on) return; const q=QORD[EXAM.cur], p=qProg(q), now=Date.now();
+  if(EXAM.pq!==q||p!==EXAM.pp){ EXAM.pq=q; EXAM.pp=p; EXAM.pt=now; return; }
+  const left=EXB.some(([qq,n,fn],i)=>qq===q&&fn(LAST)!==T&&EXAM.best[i]!==1);
+  if(left&&!EXAM.hints[q]&&now-EXAM.pt>=HINT_MS){ EXAM.hints[q]=true; zen(HINT[q],'calm',null,'exam'); } },2000);
 EXAM.cur=0;
 function drawExamQ(tot,max){
   const bar=$('exambar'); if(!EXAM.on){ bar.innerHTML=''; return; }
@@ -1451,7 +1460,7 @@ function drawExamQ(tot,max){
 function examGo(k){ k=Math.max(0,Math.min(QORD.length-1,k)); if(k===EXAM.cur) return; EXAM.cur=k; zen(ZQ[QORD[k]],'calm'); drawExam(); }
 $('exambar').addEventListener('click',e=>{ const a=e.target.closest('[data-exq]'), b=e.target.closest('[data-exqi]');
   if(a) examGo(EXAM.cur+(+a.dataset.exq)); else if(b) examGo(+b.dataset.exqi); });
-$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; S=examState(); Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
+$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; S=examState(); Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
 $('exStop').addEventListener('click',()=>{ EXAM.on=false; render(); });
 $('exTab').addEventListener('click',e=>{ const b=e.target.closest('[data-exk]'); if(!b||EMBED) return; const k=+b.dataset.exk, v=EXAM.tutor[k];
   EXAM.tutor[k]=v===undefined?1:v===1?0.5:v===0.5?0:undefined; drawExam(); });
@@ -1469,14 +1478,14 @@ let VOXdone; VOX.loaded=new Promise(r=>VOXdone=r);
 (async()=>{ try{ const b='?d='+Date.now(), [v,zl,xl]=await Promise.all([import('./js/voice.js'+b),import('./js/zen-lines.js'+b),import('./js/exam-lines.js'+b)]);
   VOX.mod=v; VOX.zen=v.makeVoice({dir:'audio/zen',lines:zl.LINES,first:['zen-task','zen-gate-1','zen-gate-2','zen-gate-3','zen-task-done'],synth:VSYN.zen});
   VOX.exam=v.makeVoice({dir:'audio/exam',lines:xl.LINES,first:['exam-start','exam-q1','exam-q2'],synth:VSYN.exam});
-  if(new URLSearchParams(location.search).get('exam')||EXAM.on) VOX.exam.load(); else VOX.zen.load(); }catch(e){ /* not on the course site: the browser's voice */ } VOXdone(); })();
+  if(new URLSearchParams(location.search).get('exam')||EXAM.on) VOX.exam.load(); else VOX.zen.load(); }catch(e){ /* not on the course site: the browser's voice */ } if(!VOX.mod) VOX.gaveUp=true; VOXdone(); })();
 function zenHush(){ if(VOX.mod) VOX.mod.hush(); else try{ speechSynthesis.cancel(); }catch(e){} }
 function zenSpeak(text,who){
   who=who||$('zen').dataset.who||'zen';
   const m=$('zen'); m.classList.add('speaking'); const stop=()=>m.classList.remove('speaking');
   if(!ZEN.voice){ setTimeout(stop,400+text.length*45); return; }
   // the first words of a page: give the recording a moment (up to 1.5 s) to arrive
-  if(!VOX.mod&&!VOX.gaveUp){ let done=false; const go=()=>{ if(done) return; done=true; stop(); if($('zenTxt').textContent===text) zenSpeak(text,who); };
+  if(!VOX.mod&&!VOX.gaveUp){ let done=false; const go=()=>{ if(done) return; done=true; if(!VOX.mod) VOX.gaveUp=true; stop(); if($('zenTxt').textContent===text) zenSpeak(text,who); };
     setTimeout(()=>{ VOX.gaveUp=true; go(); },1500); VOX.loaded.then(go); return; }
   if(VOX[who]){ VOX[who].ready(text,1500).then(()=>{ if($('zenTxt').textContent===text) VOX[who].say(text,stop); else stop(); }); return; }
   if(!('speechSynthesis' in window)){ setTimeout(stop,400+text.length*45); return; }
@@ -2346,7 +2355,7 @@ $('exStop').addEventListener('click',()=>{ let auto=0,autoMax=0,tot=0; EXB.forEa
   // every block, for the tutor's Inbox: simulator scores as earned, tutor blocks left for the tutor
   const blocks=EXB.map(([q,n,fn],k)=>{ const isT=fn(LAST)===T, v=isT?EXAM.tutor[k]:EXAM.best[k];
     return {q,name:n,by:isT?'tutor':'sim',score:v===undefined||v===null?null:v,why:(WHY[n]?WHY[n]():'')||''}; });
-  tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT});
+  tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT,hints:QORD.filter(q=>EXAM.hints[q])});
   const r=autoMax?auto/autoMax:0;
   zen(auto===autoMax?XL.clean:r>=0.7?XL.pass:XL.fail,auto===autoMax?'pleased':r>=0.7?'calm':'stern',`Simulator blocks: ${auto} / ${autoMax}`,'exam'); });
 

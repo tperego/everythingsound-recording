@@ -1,7 +1,7 @@
 // The Recording course: modules in order, each listing lesson ids from js/lessons.js.
 
-import { LESSONS, findLesson } from './lessons.js?v=202611282022';
-import { store } from './util.js?v=202611282022';
+import { LESSONS, findLesson } from './lessons.js?v=202611282030';
+import { store } from './util.js?v=202611282030';
 
 export const COURSE = {
   id: 'recording',

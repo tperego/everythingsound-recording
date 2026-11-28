@@ -1,12 +1,12 @@
 // A Recording lesson: the video, then its exercises (questions, desk tasks or the exam).
 // Desk tasks and the exam run in desk.html inside the page; the desk tells us when they're done.
 
-import { COURSE, courseLessons, lessonNeighbours, lessonProgress } from './course.js?v=202611282022';
-import { findLesson } from './lessons.js?v=202611282022';
-import { h, store, toast } from './util.js?v=202611282022';
-import { MASTER_SVG, INTRO, LOCKED, PASSED, WON, WRONG, ZEN_VOICE, pick, say, setVoice, voiceOn } from './zen-master.js?v=202611282022';
-import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282022';
-import { awardXp, awardZen, enrolled, mySubmissions, submitOnline, joinCourse, myProfile, renderAccountWidget, saveProgress } from './auth.js?v=202611282022';
+import { COURSE, courseLessons, lessonNeighbours, lessonProgress } from './course.js?v=202611282030';
+import { findLesson } from './lessons.js?v=202611282030';
+import { h, store, toast } from './util.js?v=202611282030';
+import { MASTER_SVG, INTRO, LOCKED, PASSED, WON, WRONG, ZEN_VOICE, pick, say, setVoice, voiceOn } from './zen-master.js?v=202611282030';
+import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282030';
+import { awardXp, awardZen, enrolled, mySubmissions, submitOnline, joinCourse, myProfile, renderAccountWidget, saveProgress } from './auth.js?v=202611282030';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -109,7 +109,7 @@ async function sendExam(ex, d) {
   if (!p) { toast('Sign in to send your exam to your tutor.'); return; }
   try {
     await submitOnline({ lessonId: lesson.id, exerciseId: ex.id, exerciseTitle: ex.title, project: null,
-      answers: { auto: d.auto, autoMax: d.autoMax, total: d.total, max: d.max }, checks: d.blocks, message: '' });
+      answers: { auto: d.auto, autoMax: d.autoMax, total: d.total, max: d.max, hints: Array.isArray(d.hints) ? d.hints : [] }, checks: d.blocks, message: '' });
     toast('Exam sent to your tutor.');
     myExams = null; draw();
   } catch (err) { toast(`Your exam wasn’t sent: ${err.message}`); }
@@ -125,6 +125,7 @@ function attemptsBox(ex) {
       return h('details', { class: 'exam-attempt', open: s.id === want, id: `sub-${s.id}` },
         h('summary', {}, h('strong', {}, new Date(s.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })),
           marked ? h('span', { class: 'score-pill' }, `${t.got} / ${t.max}`) : h('span', { class: 'badge' }, `Waiting for your tutor · simulator ${s.answers?.auto ?? '?'} / ${s.answers?.autoMax ?? '?'}`)),
+        s.answers?.hints?.length ? h('p', { class: 'muted small' }, `Hints from the examiner: ${s.answers.hints.map((q) => q.replace('Q', 'question ')).join(', ')}`) : '',
         marked && s.comment ? h('blockquote', { class: 'comment' }, s.comment) : '',
         examSheet(rows));
     }));

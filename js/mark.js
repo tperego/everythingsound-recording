@@ -1,8 +1,8 @@
 // The tutor's exam Inbox: finished signal flow exams, marked block by block (1 / 0.5 / 0).
 
-import { getSubmission, inbox, myProfile, renderAccountWidget, saveFeedback } from './auth.js?v=202611282022';
-import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282022';
-import { h, toast } from './util.js?v=202611282022';
+import { getSubmission, inbox, myProfile, renderAccountWidget, saveFeedback } from './auth.js?v=202611282030';
+import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282030';
+import { h, toast } from './util.js?v=202611282030';
 
 const $ = (s) => document.querySelector(s);
 const when = (d) => new Date(d).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -47,7 +47,7 @@ async function open(id) {
   upd();
   $('#detail').replaceChildren(h('section', { class: 'card mark-exam' },
     h('h2', {}, `${s.student?.full_name || 'Student'} · ${s.exercise_title || 'Signal flow exam'}`),
-    h('p', { class: 'muted' }, `Sent ${when(s.created_at)} · simulator ${s.answers?.auto ?? '?'} / ${s.answers?.autoMax ?? '?'}${s.status === 'marked' ? ` · marked ${when(s.marked_at)}` : ''}. Click a score to set it; click it again to clear it. Unmarked blocks count as 0.`),
+    h('p', { class: 'muted' }, `Sent ${when(s.created_at)} · simulator ${s.answers?.auto ?? '?'} / ${s.answers?.autoMax ?? '?'}${s.answers?.hints?.length ? ` · hints given on ${s.answers.hints.map((q) => q.replace('Q', 'question ')).join(', ')}` : ''}${s.status === 'marked' ? ` · marked ${when(s.marked_at)}` : ''}. Click a score to set it; click it again to clear it. Unmarked blocks count as 0.`),
     h('div', { class: 'mark-bar' }, h('span', {}, 'Total ', total), save),
     examSheet(rows, { editable: true, onChange: upd }),
     comment,

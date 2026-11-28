@@ -1,8 +1,8 @@
 // Maestro Zen, the same Master as in Music Theory: the figure, his slow low voice and his few heavy words.
 
-import { store } from './util.js?v=202611282022';
-import { LINES } from './zen-lines.js?v=202611282022';
-import { hush, makeVoice } from './voice.js?v=202611282022';
+import { store } from './util.js?v=202611282030';
+import { LINES } from './zen-lines.js?v=202611282030';
+import { hush, makeVoice } from './voice.js?v=202611282030';
 
 export const MASTER_SVG = `<svg viewBox="0 0 160 160" role="img" aria-label="Maestro Zen">
   <circle class="zm-aura" cx="80" cy="78" r="70"/>
