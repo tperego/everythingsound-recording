@@ -1,12 +1,12 @@
 // A Recording lesson: the video, then its exercises (questions, desk tasks or the exam).
 // Desk tasks and the exam run in desk.html inside the page; the desk tells us when they're done.
 
-import { COURSE, courseLessons, lessonNeighbours, lessonProgress } from './course.js?v=202611282047';
-import { findLesson } from './lessons.js?v=202611282047';
-import { h, store, toast } from './util.js?v=202611282047';
-import { MASTER_SVG, INTRO, LOCKED, PASSED, WON, WRONG, ZEN_VOICE, pick, say, setVoice, voiceOn } from './zen-master.js?v=202611282047';
-import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282047';
-import { awardXp, awardZen, enrolled, mySubmissions, submitOnline, joinCourse, myProfile, renderAccountWidget, saveProgress } from './auth.js?v=202611282047';
+import { COURSE, courseLessons, lessonNeighbours, lessonProgress } from './course.js?v=202611282049';
+import { findLesson } from './lessons.js?v=202611282049';
+import { h, store, toast } from './util.js?v=202611282049';
+import { MASTER_SVG, INTRO, LOCKED, PASSED, WON, WRONG, ZEN_VOICE, pick, say, setVoice, voiceOn } from './zen-master.js?v=202611282049';
+import { examSheet, sheetRows, sheetTotals } from './examsheet.js?v=202611282049';
+import { awardXp, awardZen, enrolled, mySubmissions, submitOnline, joinCourse, myProfile, renderAccountWidget, saveProgress } from './auth.js?v=202611282049';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -139,7 +139,7 @@ function attemptsBox(ex) {
 
 function examCard(ex) {
   return h('div', {},
-    h('p', { class: 'muted' }, 'The desk starts zeroed with one condenser mic waiting on Input X: a wall box picked at random for each sitting, shown at the top of the desk. Return the DAW on channel 5. When you finish, press End exam on the desk: you pass with 70% of the simulator blocks, and the whole sheet goes to your tutor, who can review any block and marks your general attitude. Everything else, from the stand to the coiled cable, is on the desk: the Live room and DAW tabs.'),
+    h('p', { class: 'muted' }, 'The desk starts zeroed with one condenser mic waiting on Input X: a wall box picked at random for each sitting, shown at the top of the desk. Answer one question at a time: press Done when you think its task is finished; it is handed in, marked as the desk stands then, and the next question opens. Return the DAW on channel 5. When you finish, press End exam on the desk: you pass with 70% of the simulator blocks, and the whole sheet goes to your tutor, who can review any block and marks your general attitude. Everything else, from the stand to the coiled cable, is on the desk: the Live room and DAW tabs.'),
     lastExam ? h('p', {}, h('strong', {}, `Last attempt: ${lastExam.auto} / ${lastExam.autoMax} simulator blocks`), ` · ${lastExam.total} / ${lastExam.max} with tutor marks`) : '',
     h('button', { type: 'button', class: 'btn primary', onclick: () => openDesk(ex, 'desk.html?exam=1#exam') }, lastExam ? 'Take the exam again' : 'Start the exam'),
     attemptsBox(ex));

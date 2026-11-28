@@ -343,6 +343,8 @@ svg text{font-family:var(--font);fill:var(--ink)}
 .exq-bl span.s0{background:var(--led-red);color:#fff;border-color:transparent}
 .exq-bl span.t{opacity:.7;font-style:italic}
 .exq-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.exq-in{margin:0;font-weight:600;color:var(--ok)}
+.exq-nav .dots button:disabled{opacity:.35}
 .exq-nav .dots{display:flex;gap:4px;margin:0 6px}
 .exq-nav .dots button{width:26px;height:22px;padding:0;font-size:11px;border-radius:5px}
 .exq-nav .dots button.cur{outline:2px solid var(--led-amber)}
@@ -542,7 +544,7 @@ button.sc{cursor:pointer;width:100%}
   <section class="view" id="view-exam" hidden>
     <section class="card">
       <div class="card-h"><h2>Signal flow exam (formative)</h2><div class="row" style="flex:0 0 auto"><button class="tool" id="exStart">Start exam</button><button class="tool" id="exStop">End exam</button></div></div>
-      <p class="note" id="exBrief">Start the exam to zero the console and the studio. One condenser mic is waiting in the live room on <b>Input X</b>: a wall box chosen at random when you start (it feeds the channel with the same number). Bring the DAW return back on <b>channel 5</b>, and the click on any other free channel. Each block scores 1 (done right), 0.5 (partly done) or 0 (fundamental error, such as 48V switched on after the gain, or a mic unplugged with 48V on). Scores lock in once earned, so you can move on; a fundamental error sets the block to 0. Only General attitude is left to the tutor; on the standalone desk the tutor can click its score.</p>
+      <p class="note" id="exBrief">Start the exam to zero the console and the studio. One condenser mic is waiting in the live room on <b>Input X</b>: a wall box chosen at random when you start (it feeds the channel with the same number). Answer one question at a time and press <b>Done</b> when you think its task is finished: it is handed in and marked as the desk stands then, and the next question opens. Bring the DAW return back on <b>channel 5</b>, and the click on any other free channel. Each block scores 1 (done right), 0.5 (partly done) or 0 (fundamental error, such as 48V switched on after the gain, or a mic unplugged with 48V on). Scores lock in once earned, so you can move on; a fundamental error sets the block to 0. Only General attitude is left to the tutor; on the standalone desk the tutor can click its score.</p>
       <div class="extot" id="exTot"></div>
       <div class="extab" id="exTab"></div>
     </section>
@@ -1279,7 +1281,7 @@ function drawEx(R){
 // Input X (XC, a channel index) is picked at random from wall boxes 1–4 and 6–7 when an exam starts (5 is the return,
 // 8 stays free for the click). Outside the exam it is wall box 1, so the tasks and free play are unchanged.
 let XC=0; const RC=4, VOC='Vocal', XPICK=[0,1,2,3,5,6];
-const EXAM={on:false,best:{},tutor:{},fault:{},note:{},prev:null,ev:{},q7:false,hints:{}};
+const EXAM={on:false,best:{},tutor:{},fault:{},note:{},prev:null,ev:{},q7:false,hints:{},at:0,handed:{}};
 function examState(){
   const d=defaultState();
   d.room=d.room.map((r,k)=>k===XC?{src:'vocal',mic:'cond',plug:false}:{src:null,mic:r.mic,plug:false});
@@ -1385,7 +1387,7 @@ function examTrack(R){
   if(A.rec&&!A.rec.done){ if(S.c.mon==='mix'&&has(R.D.mon,VOC)&&!R.D.anySolo) ev.offTapeRec=true; else if(S.c.mon==='rec') ev.recOnRec=true; }
   if(S.daw.tr.some(t=>t.take&&t.take.kind==='buf'&&has(t.take.sigs,VOC+' (DAW)'))) EXAM.q7=true;
   EXAM.prev={ph:c.phantom,plug:S.room[XC].plug};
-  EXB.forEach(([q,n,fn,live],k)=>{ const v=fn(R); if(v===T) return;
+  EXB.forEach(([q,n,fn,live],k)=>{ if(EXAM.handed&&EXAM.handed[q]) return; const v=fn(R); if(v===T) return;
     if(live) EXAM.best[k]=v; else if(v===0) EXAM.best[k]=0; else if(v!==null&&EXAM.best[k]!==0) EXAM.best[k]=Math.max(EXAM.best[k]??0,v); });
 }
 const WHY={'XLR patched':()=>EXAM.fault.plug48?'cable plugged in with 48V on':'', 'Phantom power on':()=>EXAM.fault.p48late?'48V switched on after the gain was raised':'',
@@ -1443,10 +1445,10 @@ const XL={start:"The signal flow exam. Nine questions. Question one. Mic on a bo
 const HINT=Object.fromEntries(Object.entries(QP).map(([q,t])=>[q,'Hint. '+t]));
 const HINT_MS=90000;
 const qProg=q=>EXB.reduce((a,[qq],i)=>a+(qq===q?(EXAM.best[i]||0):0),0);
-setInterval(()=>{ if(!EXAM.on) return; const q=QORD[EXAM.cur], p=qProg(q), now=Date.now();
+setInterval(()=>{ if(!EXAM.on) return; const q=QORD[EXAM.at||0], p=qProg(q), now=Date.now();
   if(EXAM.pq!==q||p!==EXAM.pp){ EXAM.pq=q; EXAM.pp=p; EXAM.pt=now; return; }
   const left=EXB.some(([qq,n,fn],i)=>qq===q&&fn(LAST)!==T&&EXAM.best[i]!==1);
-  if(left&&!EXAM.hints[q]&&now-EXAM.pt>=HINT_MS){ EXAM.hints[q]=true; zen(HINT[q],'calm',null,'exam'); } },2000);
+  if(left&&!EXAM.hints[q]&&now-EXAM.pt>=HINT_MS){ EXAM.hints[q]=true; examGo(EXAM.at||0); zen(HINT[q],'calm',null,'exam'); } },2000);
 EXAM.cur=0;
 function drawExamQ(tot,max){
   const bar=$('exambar'); if(!EXAM.on){ bar.innerHTML=''; return; }
@@ -1454,15 +1456,26 @@ function drawExamQ(tot,max){
     const isT=fn(LAST)===T, v=isT?EXAM.tutor[k]:EXAM.best[k];
     const cls=isT?'t':v===1?'s1':v===0.5?'s05':v===0?'s0':'';
     return `<span class="${cls}" title="${(WHY[n]?WHY[n]():'')||(isT?'marked by your tutor':'')}">${n} · ${isT?(v===undefined?'tutor':v):(v===undefined||v===null?'—':v)}</span>`; }).join('');
-  const qdone=k=>EXB.every(([qq,n,fn],i)=>qq!==QORD[k]||fn(LAST)===T||EXAM.best[i]===1);
+  const at=EXAM.at||0, handed=k=>!!EXAM.handed[QORD[k]], viewing=EXAM.cur;
   bar.innerHTML=`<div class="exq-head"><span class="n">Exam · question ${EXAM.cur+1} of ${QORD.length} · Input X = wall box ${XC+1}</span><b>${QT[q]}</b><span class="tot">Score ${tot} / ${max}</span></div>
     <div class="exq-bl">${chips}</div>
-    <div class="exq-nav"><button class="b" data-exq="-1" ${EXAM.cur?'':'disabled'}>← Back</button><span class="dots">${QORD.map((x,k)=>`<button class="b ${k===EXAM.cur?'cur':''} ${qdone(k)?'on':''}" data-exqi="${k}" aria-label="Question ${k+1}">${k+1}</button>`).join('')}</span><button class="b" data-exq="1" ${EXAM.cur<QORD.length-1?'':'disabled'}>Next →</button><button class="b amber" data-goto="exam">Full scoresheet</button></div>`;
+    ${handed(viewing)?`<p class="exq-in">✓ Handed in. This question is closed: you can read it, not change it.</p>`:''}
+    <div class="exq-nav"><button class="b" data-exq="-1" ${viewing?'':'disabled'}>← Back</button><span class="dots">${QORD.map((x,k)=>`<button class="b ${k===viewing?'cur':''} ${handed(k)?'on':''}" data-exqi="${k}" ${k>at?'disabled':''} aria-label="Question ${k+1}${handed(k)?', handed in':k>at?', not open yet':''}">${k+1}</button>`).join('')}</span>${viewing===at?`<button class="b green" data-exdone="1">Done with question ${at+1} ✓</button>`:`<button class="b" data-exqi="${at}">Back to question ${at+1} →</button>`}<button class="b amber" data-goto="exam">Full scoresheet</button></div>`;
 }
-function examGo(k){ k=Math.max(0,Math.min(QORD.length-1,k)); if(k===EXAM.cur) return; EXAM.cur=k; zen(ZQ[QORD[k]],'calm'); drawExam(); }
+// One question at a time: Done hands in the open question (its blocks are frozen as they stand, anything not earned is 0),
+// the examiner reads the next one, and handed-in questions can be read but not changed. After question 9 the exam ends.
+function examGo(k){ k=Math.max(0,Math.min(EXAM.at||0,k)); if(k===EXAM.cur) return; EXAM.cur=k; drawExam(); }
+function examDone(){
+  const at=EXAM.at||0, q=QORD[at]; examTrack(LAST);
+  EXB.forEach(([qq,n,fn],k)=>{ if(qq!==q||fn(LAST)===T) return; if(EXAM.best[k]===undefined||EXAM.best[k]===null) EXAM.best[k]=0; });
+  EXAM.handed[q]=true;
+  if(at>=QORD.length-1){ drawExam(); $('exStop').click(); return; }
+  EXAM.at=at+1; EXAM.cur=EXAM.at; zen(ZQ[QORD[EXAM.at]],'calm',null,'exam'); render();
+}
 $('exambar').addEventListener('click',e=>{ const a=e.target.closest('[data-exq]'), b=e.target.closest('[data-exqi]');
+  const d=e.target.closest('[data-exdone]'); if(d){ examDone(); return; }
   if(a) examGo(EXAM.cur+(+a.dataset.exq)); else if(b) examGo(+b.dataset.exqi); });
-$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; XC=XPICK[Math.floor(Math.random()*XPICK.length)]; S=examState(); { const b=$('exBrief'); b.innerHTML=b.innerHTML.replace(/<b>(Input X|wall box \d)<\/b>[^.]*?\)/, `<b>wall box ${XC+1}</b> (Input X = channel ${XC+1})`); } Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
+$('exStart').addEventListener('click',()=>{ if(A.rec) A.rec=null; XC=XPICK[Math.floor(Math.random()*XPICK.length)]; S=examState(); { const b=$('exBrief'); b.innerHTML=b.innerHTML.replace(/<b>(Input X|wall box \d)<\/b>[^.]*?\)/, `<b>wall box ${XC+1}</b> (Input X = channel ${XC+1})`); } Object.assign(EXAM,{on:true,best:{},tutor:{},fault:{},ev:{},prev:null,q7:false,cur:0,at:0,handed:{},hints:{},pq:null,pp:0,pt:Date.now()}); FW.prev=null; zen(XL.start,'calm',null,'exam'); VOX.exam&&VOX.exam.load(); render(); });
 $('exStop').addEventListener('click',()=>{ EXAM.on=false; render(); });
 $('exTab').addEventListener('click',e=>{ const b=e.target.closest('[data-exk]'); if(!b||EMBED) return; const k=+b.dataset.exk, v=EXAM.tutor[k];
   EXAM.tutor[k]=v===undefined?1:v===1?0.5:v===0.5?0:undefined; drawExam(); });
@@ -2357,7 +2370,7 @@ $('exStop').addEventListener('click',()=>{ let auto=0,autoMax=0,tot=0; EXB.forEa
   // every block, for the tutor's Inbox: simulator scores as earned, tutor blocks left for the tutor
   const blocks=EXB.map(([q,n,fn],k)=>{ const isT=fn(LAST)===T, v=isT?EXAM.tutor[k]:EXAM.best[k];
     return {q,name:n,by:isT?'tutor':'sim',score:v===undefined||v===null?null:v,why:(WHY[n]?WHY[n]():'')||''}; });
-  tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT,hints:QORD.filter(q=>EXAM.hints[q]),inputX:XC+1});
+  tell({type:'exam',auto,autoMax,total:tot,max:EXB.length,blocks,questions:QT,hints:QORD.filter(q=>EXAM.hints[q]),inputX:XC+1,handedIn:QORD.filter(q=>EXAM.handed[q])});
   const r=autoMax?auto/autoMax:0;
   zen(auto===autoMax?XL.clean:r>=0.7?XL.pass:XL.fail,auto===autoMax?'pleased':r>=0.7?'calm':'stern',`Simulator blocks: ${auto} / ${autoMax}`,'exam'); });
 
