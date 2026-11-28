@@ -11,6 +11,12 @@
  "exam-hint-q7",
  "exam-hint-q8",
  "exam-hint-q9",
+ "exam-q1-in1",
+ "exam-q1-in2",
+ "exam-q1-in3",
+ "exam-q1-in4",
+ "exam-q1-in6",
+ "exam-q1-in7",
  "exam-q2",
  "exam-q3",
  "exam-q4",
@@ -18,5 +24,11 @@
  "exam-q6",
  "exam-q7",
  "exam-q8",
- "exam-q9"
+ "exam-q9",
+ "exam-start-in1",
+ "exam-start-in2",
+ "exam-start-in3",
+ "exam-start-in4",
+ "exam-start-in6",
+ "exam-start-in7"
 ]
