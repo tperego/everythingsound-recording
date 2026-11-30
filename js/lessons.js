@@ -158,21 +158,6 @@ export const LESSONS = [
       ] }] },
 
   // ---------------- Module 4: Pro Tools ----------------
-  { id: 'rec-15-pt-basics', title: 'Pro Tools basics',
-    about: 'Selecting tracks fast, the modifier keys (Option, Option-Shift, Command-Option-Shift), bars and beats, grid and slip, and memory locations as markers and as saved views.',
-    videos: [V('3Uhbk9pwecM', 'Basic Pro Tools operations')],
-    exercises: [
-      { id: 'q', kind: 'quiz', title: 'Basic operations', questions: [
-        { q: 'What does pressing E do while you edit?', a: ['Opens the Edit window', 'Makes the selected track bigger, without choosing large or jumbo by hand', 'Exports the session'], ok: 1, at: 62 },
-        { q: 'Option-click on a track\'s control (track height, output…) applies it to…', a: ['All the tracks in the session', 'Only the selected tracks', 'That track only'], ok: 0, at: 83 },
-        { q: 'Option-Shift-click applies it to…', a: ['All the tracks', 'All the selected tracks', 'Nothing: it undoes'], ok: 1, at: 83 },
-        { q: 'You hold Command-Option-Shift and set track 1\'s output to 1. What do the others get?', a: ['Output 1 as well', 'Cascading: 2, 3, 4… in order', 'No output'], ok: 1, at: 107 },
-        { q: 'Before the session starts, the main counter should show…', a: ['Minutes and seconds', 'Bars and beats, with the right tempo and time signature set', 'Timecode'], ok: 1, at: 144 },
-        { q: 'Clips do not snap to the grid. Why?', a: ['The grid is too small', 'You are in slip mode: snapping needs grid mode', 'The track is muted'], ok: 1, at: 216 },
-        { q: 'Which edit modes are better left alone for now?', a: ['Grid and slip', 'Shuffle and spot'], ok: 1, at: 228 },
-        { q: 'The quickest way to make a new memory location is…', a: ['Enter on the numeric keypad', 'Command-S', 'Double-clicking the track'], ok: 0, at: 235 },
-        { q: 'A memory location saved as a selection with the zoom and track heights ticked lets you…', a: ['Record a new take', 'Jump back to a saved view, for example just the bass, zoomed the way you like it'], ok: 1, at: 288 },
-      ] }] },
   { id: 'rec-16-guide', title: 'Recording a guide track',
     about: 'A new 48 kHz session, the Edit and Mix windows, the playback engine and buffer, a clean I/O set-up, a click with count-off, and recording takes on playlists.',
     videos: [V('My9ESC3yniY', 'Recording a guide track in Pro Tools')],
@@ -187,6 +172,21 @@ export const LESSONS = [
         { q: 'The shortcut for a new playlist is…', a: ['Control-/ (forward slash)', 'Command-N', 'Option-P'], ok: 0, at: 539 },
         { q: 'Guitar and vocal were recorded together and are grouped. Why promote the same take on both?', a: ['To save disk space', 'So the vocal still matches the guitar: they are one performance'], ok: 1, at: 678 },
         { q: 'You drag an audio file into the track list instead of onto a track. What happens?', a: ['Nothing', 'Pro Tools makes a new track for it'], ok: 1, at: 809 },
+      ] }] },
+  { id: 'rec-15-pt-basics', title: 'Pro Tools basics',
+    about: 'Selecting tracks fast, the modifier keys (Option, Option-Shift, Command-Option-Shift), bars and beats, grid and slip, and memory locations as markers and as saved views.',
+    videos: [V('3Uhbk9pwecM', 'Basic Pro Tools operations')],
+    exercises: [
+      { id: 'q', kind: 'quiz', title: 'Basic operations', questions: [
+        { q: 'What does pressing E do while you edit?', a: ['Opens the Edit window', 'Makes the selected track bigger, without choosing large or jumbo by hand', 'Exports the session'], ok: 1, at: 62 },
+        { q: 'Option-click on a track\'s control (track height, output…) applies it to…', a: ['All the tracks in the session', 'Only the selected tracks', 'That track only'], ok: 0, at: 83 },
+        { q: 'Option-Shift-click applies it to…', a: ['All the tracks', 'All the selected tracks', 'Nothing: it undoes'], ok: 1, at: 83 },
+        { q: 'You hold Command-Option-Shift and set track 1\'s output to 1. What do the others get?', a: ['Output 1 as well', 'Cascading: 2, 3, 4… in order', 'No output'], ok: 1, at: 107 },
+        { q: 'Before the session starts, the main counter should show…', a: ['Minutes and seconds', 'Bars and beats, with the right tempo and time signature set', 'Timecode'], ok: 1, at: 144 },
+        { q: 'Clips do not snap to the grid. Why?', a: ['The grid is too small', 'You are in slip mode: snapping needs grid mode', 'The track is muted'], ok: 1, at: 216 },
+        { q: 'Which edit modes are better left alone for now?', a: ['Grid and slip', 'Shuffle and spot'], ok: 1, at: 228 },
+        { q: 'The quickest way to make a new memory location is…', a: ['Enter on the numeric keypad', 'Command-S', 'Double-clicking the track'], ok: 0, at: 235 },
+        { q: 'A memory location saved as a selection with the zoom and track heights ticked lets you…', a: ['Record a new take', 'Jump back to a saved view, for example just the bass, zoomed the way you like it'], ok: 1, at: 288 },
       ] }] },
   { id: 'rec-17-edits', title: 'Editing in Pro Tools',
     about: 'Playlists view, promoting the best parts, slip mode for precise trims, the multi-tool, and fades on every cut so nothing clicks.',

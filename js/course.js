@@ -1,7 +1,7 @@
 // The Recording course: modules in order, each listing lesson ids from js/lessons.js.
 
-import { LESSONS, findLesson } from './lessons.js?v=202611282105';
-import { store } from './util.js?v=202611282105';
+import { LESSONS, findLesson } from './lessons.js?v=202611301406';
+import { store } from './util.js?v=202611301406';
 
 export const COURSE = {
   id: 'recording',
@@ -21,8 +21,8 @@ export const COURSE = {
       lessons: ['rec-04-gain-staging', 'rec-05-metering', 'rec-06-pro-tools', 'rec-07-troubleshooting', 'rec-08-cues', 'rec-09-patchbay', 'rec-10-exam'] },
     { title: 'Microphones', intro: 'Mic types, the classics, polar patterns, stereo techniques and drum set-ups.',
       lessons: ['rec-11-mics', 'rec-12-polar', 'rec-13-stereo', 'rec-14-drums'] },
-    { title: 'Pro Tools', intro: 'Basic operations, guide tracks, editing, comping, templates and automation.',
-      lessons: ['rec-15-pt-basics', 'rec-16-guide', 'rec-17-edits', 'rec-18-comping', 'rec-19-template'] },
+    { title: 'Pro Tools', intro: 'Guide tracks, basic operations, editing, comping, templates and automation.',
+      lessons: ['rec-16-guide', 'rec-15-pt-basics', 'rec-17-edits', 'rec-18-comping', 'rec-19-template'] },
     { title: 'Mixing on the console', intro: 'Dynamics and EQ on the desk, outboard reverb and compression, printing and exporting the mix.',
       lessons: ['rec-20-dyn-eq', 'rec-21-outboard', 'rec-22-print', 'rec-23-atmos'] },
     { title: 'The Zen Master', intro: 'The final test, then the three-stage challenge of Maestro Zen. Opens when every exercise before it is done.',
